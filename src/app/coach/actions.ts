@@ -5,7 +5,8 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { coachProfile, coachMemories, blackoutDays } from "@/db/schema";
 import { runChat, clearTranscript, type ChatResult } from "@/lib/coach/chat";
-import { sendTest, runUserTick, type TickReport } from "@/lib/coach/reminders";
+import { sendTestVia, runUserTick, type TickReport } from "@/lib/coach/reminders";
+import { channelSettings, type ChannelId, type ChannelSettings } from "@/lib/notify";
 import { ensureScheduled } from "@/lib/coach/program";
 import { getCoachProfile } from "@/lib/coach/context";
 import { ensureCoachProfile } from "@/lib/coach/template";
@@ -40,6 +41,7 @@ type ProfilePatch = {
   missedGraceDays?: number;
   inactivityDays?: number;
   digestHour?: number;
+  timezone?: string;
   autonomousProgramming?: boolean;
 };
 
@@ -89,12 +91,35 @@ export async function deleteCoachMemory(id: number, targetUserId?: number) {
   revalidatePath("/coach/settings");
 }
 
-export async function sendTestEmail(
+/** Merge a partial per-channel settings patch into the stored jsonb. */
+export async function updateNotificationChannels(
+  patch: Partial<ChannelSettings>,
+  targetUserId?: number,
+) {
+  const uid = await actingUserId(targetUserId);
+  const profile = await ensureCoachProfile(uid);
+  const current = channelSettings(profile);
+  const next: ChannelSettings = {
+    email: { ...current.email, ...patch.email },
+    ntfy: { ...current.ntfy, ...patch.ntfy },
+    quietHours:
+      patch.quietHours === undefined ? current.quietHours : patch.quietHours,
+  };
+  await db
+    .update(coachProfile)
+    .set({ channels: next, updatedAt: new Date() })
+    .where(eq(coachProfile.userId, uid));
+  revalidatePath("/coach/settings");
+}
+
+/** Send a one-off test over a single channel (surfacing success/failure). */
+export async function sendTestNotification(
+  channel: ChannelId,
   kind: "digest" | "reminder",
   targetUserId?: number,
 ): Promise<{ ok: boolean; error?: string }> {
   const uid = await actingUserId(targetUserId);
-  return sendTest(kind, uid);
+  return sendTestVia(channel, kind, uid);
 }
 
 export async function runCoachTick(targetUserId?: number): Promise<TickReport> {

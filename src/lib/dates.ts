@@ -14,6 +14,43 @@ export function todayISO(): string {
   return process.env.TODAY_OVERRIDE || format(new Date(), "yyyy-MM-dd");
 }
 
+/** "Today" in an IANA timezone (falls back to the server zone when empty/invalid). */
+export function zonedTodayISO(tz?: string | null): string {
+  if (process.env.TODAY_OVERRIDE) return process.env.TODAY_OVERRIDE;
+  if (tz) {
+    try {
+      // en-CA formats as YYYY-MM-DD
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: tz,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+    } catch {
+      // invalid zone → server time
+    }
+  }
+  return format(new Date(), "yyyy-MM-dd");
+}
+
+/** Current hour (0-23) in an IANA timezone (server zone when empty/invalid). */
+export function zonedHour(tz?: string | null): number {
+  if (tz) {
+    try {
+      const h = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        hour: "numeric",
+        hourCycle: "h23",
+      }).format(new Date());
+      const n = parseInt(h, 10);
+      if (Number.isFinite(n)) return n;
+    } catch {
+      // invalid zone → server time
+    }
+  }
+  return new Date().getHours();
+}
+
 /** Parse a YYYY-MM-DD string as a local date (no TZ shift). */
 export function fromISO(iso: string): Date {
   const d = parseISO(iso + "T00:00:00");

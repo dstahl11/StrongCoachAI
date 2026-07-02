@@ -4,16 +4,25 @@ import { runDailyTick } from "@/lib/coach/reminders";
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
-/** Daily coach heartbeat. Triggered by node-cron (instrumentation) or an
- *  external cron. Protected by CRON_SECRET when that env var is set. */
+/** Daily coach heartbeat for EXTERNAL schedulers (system cron, uptime pinger).
+ *  The in-process scheduler (instrumentation.ts) calls runDailyTick directly.
+ *  Fails closed: requires CRON_SECRET to be configured AND presented. */
 export async function POST(req: Request) {
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.get("authorization");
-    const headerSecret = req.headers.get("x-cron-secret");
-    const ok = auth === `Bearer ${secret}` || headerSecret === secret;
-    if (!ok) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!secret) {
+    return NextResponse.json(
+      {
+        error:
+          "CRON_SECRET is not configured. Set it in the environment and send it as 'Authorization: Bearer <secret>' or 'x-cron-secret: <secret>'.",
+      },
+      { status: 503 },
+    );
   }
+  const auth = req.headers.get("authorization");
+  const headerSecret = req.headers.get("x-cron-secret");
+  const ok = auth === `Bearer ${secret}` || headerSecret === secret;
+  if (!ok) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
   const url = new URL(req.url);
   const force = url.searchParams.get("force") === "1";
   try {

@@ -4,18 +4,11 @@ import { eq } from "drizzle-orm";
 import { ArrowLeft } from "lucide-react";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { getCoachProfile, getMemories } from "@/lib/coach/context";
-import { getBlackouts } from "@/lib/coach/blackouts";
 import { requireAdmin } from "@/lib/auth/current-user";
+import { buildCoachSettingsProps } from "@/lib/coach/settings-props";
 import CoachSettings from "@/components/CoachSettings";
 
 export const dynamic = "force-dynamic";
-
-type ProgramConfig = {
-  daysOfWeek?: number[];
-  caps?: Record<string, number>;
-  excluded?: string[];
-};
 
 export default async function AdminUserCoachPage({
   params,
@@ -30,12 +23,7 @@ export default async function AdminUserCoachPage({
   const [target] = await db.select().from(users).where(eq(users.id, userId));
   if (!target) notFound();
 
-  const [profile, memories, blackouts] = await Promise.all([
-    getCoachProfile(userId),
-    getMemories(userId),
-    getBlackouts(userId),
-  ]);
-  const pc = (profile.programConfig as ProgramConfig) ?? {};
+  const data = await buildCoachSettingsProps(userId);
 
   return (
     <div className="mx-auto max-w-2xl px-4 pt-4">
@@ -51,32 +39,13 @@ export default async function AdminUserCoachPage({
       </div>
       <CoachSettings
         targetUserId={userId}
-        profile={{
-          name: profile.name,
-          persona: profile.persona,
-          model: profile.model,
-          reminderEmail: profile.reminderEmail ?? "",
-          remindersEnabled: profile.remindersEnabled,
-          digestEnabled: profile.digestEnabled,
-          digestHour: profile.digestHour,
-          inactivityDays: profile.inactivityDays,
-          autonomousProgramming: profile.autonomousProgramming,
-          daysOfWeek: pc.daysOfWeek ?? [1, 3, 5],
-          caps: pc.caps ?? {},
-          excluded: pc.excluded ?? [],
-        }}
-        memories={memories.map((m) => ({
-          id: m.id,
-          kind: m.kind,
-          content: m.content,
-          pinned: m.pinned,
-        }))}
-        blackouts={blackouts.map((b) => ({
-          id: b.id,
-          startDate: b.startDate,
-          endDate: b.endDate,
-          reason: b.reason,
-        }))}
+        profile={data.profile}
+        channels={data.channels}
+        channelStates={data.channelStates}
+        accountEmail={data.accountEmail}
+        events={data.events}
+        memories={data.memories}
+        blackouts={data.blackouts}
       />
     </div>
   );

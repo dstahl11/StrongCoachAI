@@ -9,7 +9,6 @@ import {
   Pencil,
   Trash2,
   Check,
-  Mail,
   Loader2,
   Play,
   CalendarCog,
@@ -21,13 +20,13 @@ import {
   addCoachMemory,
   updateCoachMemory,
   deleteCoachMemory,
-  sendTestEmail,
-  runCoachTick,
   addBlackout,
   deleteBlackout,
   programUpcoming,
   updateProgramConfig,
 } from "@/app/coach/actions";
+import NotificationSettings from "./NotificationSettings";
+import type { ChannelSettings } from "@/lib/notify/types";
 
 type Mem = { id: number; kind: string; content: string; pinned: boolean };
 type Blackout = {
@@ -45,11 +44,29 @@ type ProfileProps = {
   remindersEnabled: boolean;
   digestEnabled: boolean;
   digestHour: number;
+  timezone: string;
   inactivityDays: number;
   autonomousProgramming: boolean;
   daysOfWeek: number[];
   caps: Record<string, number>;
   excluded: string[];
+};
+
+type ChannelState = {
+  id: "email" | "ntfy";
+  label: string;
+  enabled: boolean;
+  configured: boolean;
+  reason: string | null;
+};
+
+type EventRow = {
+  id: number;
+  type: string;
+  channel: string | null;
+  status: string;
+  subject: string | null;
+  createdAt: string;
 };
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -65,11 +82,19 @@ const KIND_COLOR: Record<string, string> = {
 
 export default function CoachSettings({
   profile,
+  channels,
+  channelStates,
+  accountEmail,
+  events,
   memories,
   blackouts,
   targetUserId,
 }: {
   profile: ProfileProps;
+  channels: ChannelSettings;
+  channelStates: ChannelState[];
+  accountEmail: string;
+  events: EventRow[];
   memories: Mem[];
   blackouts: Blackout[];
   /** When an admin edits another user's coach. Undefined = the current user. */
@@ -118,56 +143,6 @@ export default function CoachSettings({
   const [persona, setPersona] = useState(profile.persona);
   const [model, setModel] = useState(profile.model);
   const [savedAt, setSavedAt] = useState<string | null>(null);
-
-  // email / accountability
-  const [email, setEmail] = useState(profile.reminderEmail);
-  const [remindersEnabled, setRemindersEnabled] = useState(profile.remindersEnabled);
-  const [digestEnabled, setDigestEnabled] = useState(profile.digestEnabled);
-  const [digestHour, setDigestHour] = useState(profile.digestHour);
-  const [inactivityDays, setInactivityDays] = useState(profile.inactivityDays);
-  const [emailSaved, setEmailSaved] = useState<string | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-
-  function saveEmail() {
-    startTransition(async () => {
-      await updateCoachProfile(
-        {
-          reminderEmail: email || null,
-          remindersEnabled,
-          digestEnabled,
-          digestHour,
-          inactivityDays,
-        },
-        t,
-      );
-      setEmailSaved("Saved");
-      setTimeout(() => setEmailSaved(null), 1500);
-      router.refresh();
-    });
-  }
-
-  async function doTest(kind: "digest" | "reminder") {
-    setBusy(kind);
-    setToast(null);
-    const res = await sendTestEmail(kind, t);
-    setBusy(null);
-    setToast(res.ok ? `Test ${kind} sent ✓` : `Failed: ${res.error}`);
-    setTimeout(() => setToast(null), 4000);
-  }
-
-  async function doTick() {
-    setBusy("tick");
-    setToast(null);
-    const r = await runCoachTick(t);
-    setBusy(null);
-    setToast(
-      `Check ran — digest: ${r.digest}, reminders sent: ${r.reminders.sent}` +
-        (r.notes.length ? ` (${r.notes.join("; ")})` : ""),
-    );
-    setTimeout(() => setToast(null), 6000);
-    router.refresh();
-  }
 
   const [adding, setAdding] = useState(false);
   const [newKind, setNewKind] = useState("note");
@@ -250,120 +225,18 @@ export default function CoachSettings({
         </div>
       </section>
 
-      {/* Email accountability */}
-      <section className="mb-4 rounded-2xl border border-line bg-card p-5 shadow-sm">
-        <h2 className="flex items-center gap-2 font-bold">
-          <Mail size={18} className="text-brand-600" /> Email accountability
-        </h2>
-        <p className="mt-1 text-sm text-muted">
-          A morning digest of the day&apos;s plan, plus nudges when you miss a session.
-        </p>
-
-        <label className="mt-3 block text-sm font-medium">
-          Send to
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-          />
-        </label>
-
-        <div className="mt-3 space-y-2">
-          <label className="flex items-center justify-between rounded-lg border border-line px-3 py-2.5">
-            <span className="text-sm">
-              <span className="font-medium">Morning digest</span>
-              <span className="block text-xs text-muted">Today&apos;s programming, every morning.</span>
-            </span>
-            <input
-              type="checkbox"
-              checked={digestEnabled}
-              onChange={(e) => setDigestEnabled(e.target.checked)}
-              className="h-4 w-4"
-            />
-          </label>
-          <label className="flex items-center justify-between rounded-lg border border-line px-3 py-2.5">
-            <span className="text-sm">
-              <span className="font-medium">Missed-workout reminders</span>
-              <span className="block text-xs text-muted">A nudge when a planned session slips.</span>
-            </span>
-            <input
-              type="checkbox"
-              checked={remindersEnabled}
-              onChange={(e) => setRemindersEnabled(e.target.checked)}
-              className="h-4 w-4"
-            />
-          </label>
-        </div>
-
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="block text-sm font-medium">
-            Digest hour (0–23)
-            <input
-              type="number"
-              min={0}
-              max={23}
-              value={digestHour}
-              onChange={(e) => setDigestHour(parseInt(e.target.value) || 0)}
-              className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </label>
-          <label className="block text-sm font-medium">
-            Nudge after N quiet days
-            <input
-              type="number"
-              min={1}
-              value={inactivityDays}
-              onChange={(e) => setInactivityDays(parseInt(e.target.value) || 1)}
-              className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
-            />
-          </label>
-        </div>
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button
-            onClick={saveEmail}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-          >
-            Save
-          </button>
-          {emailSaved && (
-            <span className="flex items-center gap-1 text-sm text-good">
-              <Check size={16} /> {emailSaved}
-            </span>
-          )}
-          <div className="ml-auto flex gap-2">
-            <button
-              onClick={() => doTest("digest")}
-              disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:bg-canvas disabled:opacity-50"
-            >
-              {busy === "digest" ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
-              Test digest
-            </button>
-            <button
-              onClick={() => doTest("reminder")}
-              disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:bg-canvas disabled:opacity-50"
-            >
-              {busy === "reminder" ? <Loader2 size={14} className="animate-spin" /> : <Mail size={14} />}
-              Test reminder
-            </button>
-            <button
-              onClick={doTick}
-              disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:bg-canvas disabled:opacity-50"
-            >
-              {busy === "tick" ? <Loader2 size={14} className="animate-spin" /> : <Play size={14} />}
-              Run check now
-            </button>
-          </div>
-        </div>
-        {toast && (
-          <p className="mt-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink">{toast}</p>
-        )}
-      </section>
+      <NotificationSettings
+        targetUserId={t}
+        digestEnabled={profile.digestEnabled}
+        remindersEnabled={profile.remindersEnabled}
+        digestHour={profile.digestHour}
+        timezone={profile.timezone}
+        inactivityDays={profile.inactivityDays}
+        channels={channels}
+        channelStates={channelStates}
+        accountEmail={accountEmail}
+        events={events}
+      />
 
       {/* Programming & schedule */}
       <section className="mb-4 rounded-2xl border border-line bg-card p-5 shadow-sm">

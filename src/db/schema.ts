@@ -161,6 +161,8 @@ export const users = pgTable("users", {
   name: text("name").notNull().default(""),
   // 'admin' | 'user'
   role: text("role").notNull().default("user"),
+  // set when an admin issues a temp password; forces a change on next login
+  mustChangePassword: boolean("must_change_password").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   lastLoginAt: timestamp("last_login_at"),
 });
@@ -200,6 +202,11 @@ export const coachProfile = pgTable("coach_profile", {
   missedGraceDays: integer("missed_grace_days").notNull().default(1),
   inactivityDays: integer("inactivity_days").notNull().default(3),
   digestHour: integer("digest_hour").notNull().default(7),
+  // IANA timezone for the send schedule; empty = server timezone
+  timezone: text("timezone").notNull().default(""),
+  // per-channel delivery config, see src/lib/notify/types.ts (ChannelSettings):
+  // { email?: {enabled,to}, ntfy?: {enabled,server,topic,token,priority}, quietHours?: {start,end} }
+  channels: jsonb("channels"),
   // programming
   autonomousProgramming: boolean("autonomous_programming").notNull().default(false),
   // jsonb: { daysOfWeek:number[], increments:{[lift]:number}, caps:{[lift]:number},
