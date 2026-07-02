@@ -46,12 +46,50 @@ function hourLabel(h: number) {
   return `${display} ${ampm}`;
 }
 
-function timezones(): string[] {
-  try {
-    return Intl.supportedValuesOf("timeZone");
-  } catch {
-    return ["UTC", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "Europe/London"];
-  }
+// Static list (identical on server and client — a dynamic
+// Intl.supportedValuesOf list hydration-mismatches across runtimes).
+const TIMEZONES = [
+  "UTC",
+  "America/New_York",
+  "America/Chicago",
+  "America/Denver",
+  "America/Phoenix",
+  "America/Los_Angeles",
+  "America/Anchorage",
+  "Pacific/Honolulu",
+  "America/Toronto",
+  "America/Vancouver",
+  "America/Mexico_City",
+  "America/Sao_Paulo",
+  "Europe/London",
+  "Europe/Dublin",
+  "Europe/Paris",
+  "Europe/Berlin",
+  "Europe/Madrid",
+  "Europe/Rome",
+  "Europe/Amsterdam",
+  "Europe/Stockholm",
+  "Europe/Warsaw",
+  "Europe/Athens",
+  "Europe/Kyiv",
+  "Africa/Johannesburg",
+  "Asia/Dubai",
+  "Asia/Kolkata",
+  "Asia/Bangkok",
+  "Asia/Singapore",
+  "Asia/Hong_Kong",
+  "Asia/Shanghai",
+  "Asia/Tokyo",
+  "Asia/Seoul",
+  "Australia/Perth",
+  "Australia/Sydney",
+  "Pacific/Auckland",
+];
+
+function timezones(current: string): string[] {
+  return current && !TIMEZONES.includes(current)
+    ? [current, ...TIMEZONES]
+    : TIMEZONES;
 }
 
 export default function NotificationSettings({
@@ -133,6 +171,19 @@ export default function NotificationSettings({
   async function doTest(channel: "email" | "ntfy") {
     setBusy(`test-${channel}`);
     setToast(null);
+    // persist the current form first so the test uses what's on screen
+    await updateNotificationChannels(
+      {
+        email: { enabled: emailEnabled, to: emailTo.trim() },
+        ntfy: {
+          enabled: ntfyEnabled,
+          server: ntfyServer.trim(),
+          topic: ntfyTopic.trim(),
+          token: ntfyToken.trim(),
+        },
+      },
+      t,
+    );
     const res = await sendTestNotification(channel, "digest", t);
     setBusy(null);
     setToast(
@@ -224,7 +275,7 @@ export default function NotificationSettings({
             className={inputCls}
           >
             <option value="">Server time</option>
-            {timezones().map((z) => (
+            {timezones(timezone0).map((z) => (
               <option key={z} value={z}>
                 {z}
               </option>
