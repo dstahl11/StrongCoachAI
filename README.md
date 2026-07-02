@@ -26,12 +26,42 @@ context. He remembers your injuries and weight caps, adapts programming around
 them, schedules your sessions, and won't let you push into a bad idea.
 
 <div align="center">
-  <img src="docs/screenshots/coach.png" alt="AI coach chat" width="760">
+  <img src="docs/screenshots/coach.png" alt="AI coach chat" width="820">
 </div>
 
-> In the conversation above, Hank hears about a back spasm, refuses to load the
-> spine, and programs a light rehab week — then asks the athlete to check back
-> mid-week. He can write those sessions straight onto the calendar.
+> Above, Hank hears that a knee's been cranky, **logs it to memory** (the green
+> pill), pulls the athlete's real last sessions and 405 lb deadlift goal from
+> context, and programs a knee-friendly day with the reasoning spelled out — then
+> offers to write it straight onto the calendar.
+
+### Give your coach a soul
+
+Every coach is editable — its name, voice, and coaching philosophy are sent with
+every message. Tell it what to remember (injuries, caps, goals), and it shapes
+every answer and every programmed session.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/coach-soul.png" alt="Editable coach persona"></td>
+    <td width="50%"><img src="docs/screenshots/coach-memory.png" alt="Coach memory"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>The persona / &ldquo;soul&rdquo; — fully editable, per user</em></td>
+    <td align="center"><em>Long-term memory the coach reasons from</em></td>
+  </tr>
+</table>
+
+---
+
+## 🔔 Notifications your way
+
+A morning digest and missed-workout nudges, delivered over **email, ntfy push,
+or both** — at your local send time, with quiet hours and a per-channel test
+button.
+
+<div align="center">
+  <img src="docs/screenshots/coach-notifications.png" alt="Per-channel notification settings" width="620">
+</div>
 
 ---
 
