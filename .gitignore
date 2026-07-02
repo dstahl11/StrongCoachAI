@@ -51,3 +51,6 @@ creds
 
 # keep the env template tracked
 !.env.example
+
+# internal working brief (kept local, not published)
+HANDOFF.md
