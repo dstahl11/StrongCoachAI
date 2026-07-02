@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -10,7 +10,12 @@ import {
   KeyRound,
   Loader2,
   MessageCircle,
+  Play,
+  Copy,
+  Check,
   X,
+  BellRing,
+  BellOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -18,6 +23,7 @@ import {
   setUserRole,
   resetPassword,
   deleteUser,
+  runTickNow,
 } from "@/app/admin/actions";
 
 type Row = {
@@ -25,14 +31,24 @@ type Row = {
   email: string;
   name: string;
   role: "admin" | "user";
+  mustChangePassword: boolean;
   createdAt: string;
   lastLoginAt: string | null;
   workouts: number;
   completed: number;
+  coach: {
+    name: string;
+    digest: boolean;
+    reminders: boolean;
+    channels: string[];
+  } | null;
 };
 
 const fmtDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString() : "—";
+
+const inputCls =
+  "rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none";
 
 export default function AdminUsers({
   meId,
@@ -42,9 +58,8 @@ export default function AdminUsers({
   users: Row[];
 }) {
   const router = useRouter();
-  const [, startTransition] = useTransition();
   const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState({
     email: "",
@@ -55,10 +70,13 @@ export default function AdminUsers({
   const [confirmDelete, setConfirmDelete] = useState<Row | null>(null);
   const [resetFor, setResetFor] = useState<Row | null>(null);
   const [newPw, setNewPw] = useState("");
+  const [issuedPw, setIssuedPw] = useState<{ email: string; password: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [ticking, setTicking] = useState(false);
 
-  function flash(msg: string) {
-    setToast(msg);
-    setTimeout(() => setToast(null), 4000);
+  function flash(text: string, ok = true) {
+    setToast({ ok, text });
+    setTimeout(() => setToast(null), 6000);
   }
 
   async function submitCreate() {
@@ -68,27 +86,32 @@ export default function AdminUsers({
     if (res.ok) {
       setAdding(false);
       setForm({ email: "", name: "", role: "user", password: "" });
-      flash("User created.");
+      flash("User created — they'll be asked to change the temporary password at first sign-in.");
       router.refresh();
-    } else flash(res.error ?? "Failed.");
+    } else flash(res.error ?? "Failed.", false);
   }
 
   async function changeRole(u: Row, role: "admin" | "user") {
     const res = await setUserRole(u.id, role);
-    if (!res.ok) flash(res.error ?? "Failed.");
-    else router.refresh();
+    if (!res.ok) flash(res.error ?? "Failed.", false);
+    else {
+      if (role === "user") flash(`${u.email} demoted — their sessions were signed out.`);
+      router.refresh();
+    }
   }
 
-  async function doReset() {
+  async function doReset(generate: boolean) {
     if (!resetFor) return;
     setBusy(true);
-    const res = await resetPassword(resetFor.id, newPw);
+    const res = await resetPassword(resetFor.id, generate ? undefined : newPw);
     setBusy(false);
-    if (res.ok) {
-      flash(`Password reset for ${resetFor.email}.`);
+    if (res.ok && res.password) {
+      setIssuedPw({ email: resetFor.email, password: res.password });
       setResetFor(null);
       setNewPw("");
-    } else flash(res.error ?? "Failed.");
+      setCopied(false);
+      router.refresh();
+    } else flash(res.error ?? "Failed.", false);
   }
 
   async function doDelete() {
@@ -100,25 +123,63 @@ export default function AdminUsers({
       flash("User deleted.");
       setConfirmDelete(null);
       router.refresh();
-    } else flash(res.error ?? "Failed.");
+    } else flash(res.error ?? "Failed.", false);
+  }
+
+  async function doTick() {
+    setTicking(true);
+    const r = await runTickNow();
+    setTicking(false);
+    flash(
+      `Check ran for ${r.users} user(s) — ${r.digestsSent} digest(s), ${r.remindersSent} reminder(s)` +
+        (r.failures ? `, ${r.failures} failure(s)` : "") +
+        (r.notes.length ? `. ${r.notes.slice(0, 3).join(" · ")}` : "."),
+      r.failures === 0,
+    );
+    router.refresh();
+  }
+
+  async function copyIssued() {
+    if (!issuedPw) return;
+    await navigator.clipboard.writeText(issuedPw.password);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="flex items-center gap-2 text-xl font-bold">
           <Shield size={20} className="text-brand-600" /> Admin · Users
         </h1>
-        <button
-          onClick={() => setAdding((a) => !a)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-        >
-          <Plus size={16} /> New user
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={doTick}
+            disabled={ticking}
+            title="Run the daily digest/reminder check for everyone now (dedupe still applies)"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-2 text-sm font-medium hover:bg-canvas disabled:opacity-50"
+          >
+            {ticking ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}
+            Run check now
+          </button>
+          <button
+            onClick={() => setAdding((a) => !a)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          >
+            <Plus size={16} /> New user
+          </button>
+        </div>
       </div>
 
       {toast && (
-        <p className="mb-3 rounded-lg bg-canvas px-3 py-2 text-sm text-ink">{toast}</p>
+        <p
+          className={cn(
+            "mb-3 rounded-lg px-3 py-2 text-sm",
+            toast.ok ? "bg-good/10 text-ink" : "bg-bad/10 text-bad",
+          )}
+        >
+          {toast.text}
+        </p>
       )}
 
       {adding && (
@@ -130,26 +191,26 @@ export default function AdminUsers({
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               placeholder="Email"
               type="email"
-              className="rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className={inputCls}
             />
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Name"
-              className="rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className={inputCls}
             />
             <input
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="Temporary password"
-              className="rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              placeholder="Temporary password (min 8 chars)"
+              className={inputCls}
             />
             <select
               value={form.role}
               onChange={(e) =>
                 setForm({ ...form, role: e.target.value as "admin" | "user" })
               }
-              className="rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className={inputCls}
             >
               <option value="user">User</option>
               <option value="admin">Admin</option>
@@ -173,12 +234,13 @@ export default function AdminUsers({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-card shadow-sm">
+        <table className="w-full min-w-[42rem] text-sm">
           <thead className="bg-canvas text-left text-xs font-semibold uppercase text-muted">
             <tr>
               <th className="px-4 py-2.5">User</th>
               <th className="px-2 py-2.5">Role</th>
+              <th className="px-2 py-2.5">Coach</th>
               <th className="px-2 py-2.5">Workouts</th>
               <th className="px-2 py-2.5">Last login</th>
               <th className="px-4 py-2.5 text-right">Actions</th>
@@ -188,7 +250,17 @@ export default function AdminUsers({
             {users.map((u) => (
               <tr key={u.id}>
                 <td className="px-4 py-3">
-                  <div className="font-medium">{u.name || "—"}</div>
+                  <div className="flex items-center gap-1.5 font-medium">
+                    {u.name || "—"}
+                    {u.mustChangePassword && (
+                      <span
+                        title="Has a temporary password — must change it at next sign-in"
+                        className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
+                      >
+                        temp pw
+                      </span>
+                    )}
+                  </div>
                   <div className="text-xs text-muted">{u.email}</div>
                 </td>
                 <td className="px-2 py-3">
@@ -197,6 +269,7 @@ export default function AdminUsers({
                     onChange={(e) =>
                       changeRole(u, e.target.value as "admin" | "user")
                     }
+                    aria-label={`Role for ${u.email}`}
                     className={cn(
                       "rounded-lg border border-line px-2 py-1 text-xs font-medium",
                       u.role === "admin" ? "text-brand-600" : "text-ink",
@@ -206,6 +279,35 @@ export default function AdminUsers({
                     <option value="admin">Admin</option>
                   </select>
                 </td>
+                <td className="px-2 py-3">
+                  {u.coach ? (
+                    <div className="flex items-center gap-1.5">
+                      {u.coach.digest || u.coach.reminders ? (
+                        <BellRing size={13} className="shrink-0 text-good" aria-hidden />
+                      ) : (
+                        <BellOff size={13} className="shrink-0 text-muted" aria-hidden />
+                      )}
+                      <span className="text-xs">
+                        <span className="font-medium">{u.coach.name}</span>
+                        <span className="block text-muted">
+                          {u.coach.digest || u.coach.reminders
+                            ? [
+                                u.coach.digest ? "digest" : null,
+                                u.coach.reminders ? "reminders" : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" + ") +
+                              (u.coach.channels.length
+                                ? ` → ${u.coach.channels.join(", ")}`
+                                : " (no channel)")
+                            : "notifications off"}
+                        </span>
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-muted">—</span>
+                  )}
+                </td>
                 <td className="px-2 py-3 text-muted">
                   {u.completed}/{u.workouts}
                 </td>
@@ -214,7 +316,8 @@ export default function AdminUsers({
                   <div className="flex items-center justify-end gap-1">
                     <Link
                       href={`/admin/users/${u.id}`}
-                      title="Edit coach"
+                      title="Coach & notification settings"
+                      aria-label={`Coach settings for ${u.email}`}
                       className="rounded-lg p-2 text-muted hover:bg-canvas hover:text-brand-600"
                     >
                       <MessageCircle size={15} />
@@ -225,6 +328,7 @@ export default function AdminUsers({
                         setNewPw("");
                       }}
                       title="Reset password"
+                      aria-label={`Reset password for ${u.email}`}
                       className="rounded-lg p-2 text-muted hover:bg-canvas hover:text-ink"
                     >
                       <KeyRound size={15} />
@@ -233,6 +337,7 @@ export default function AdminUsers({
                       onClick={() => setConfirmDelete(u)}
                       disabled={u.id === meId}
                       title={u.id === meId ? "You can't delete yourself" : "Delete"}
+                      aria-label={`Delete ${u.email}`}
                       className="rounded-lg p-2 text-muted hover:bg-bad/10 hover:text-bad disabled:opacity-30"
                     >
                       <Trash2 size={15} />
@@ -241,6 +346,13 @@ export default function AdminUsers({
                 </td>
               </tr>
             ))}
+            {users.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted">
+                  No users yet — create the first one with “New user”.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -248,23 +360,64 @@ export default function AdminUsers({
       {/* Reset password dialog */}
       {resetFor && (
         <Dialog title={`Reset password — ${resetFor.email}`} onClose={() => setResetFor(null)}>
+          <p className="mb-3 text-sm text-muted">
+            This signs them out everywhere and asks them to pick a new password at
+            their next sign-in.
+          </p>
+          <button
+            disabled={busy}
+            onClick={() => doReset(true)}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {busy && <Loader2 size={14} className="animate-spin" />} Generate a temporary password
+          </button>
+          <div className="my-3 flex items-center gap-2 text-xs text-muted">
+            <span className="h-px flex-1 bg-line" /> or set one manually <span className="h-px flex-1 bg-line" />
+          </div>
           <input
-            autoFocus
             value={newPw}
             onChange={(e) => setNewPw(e.target.value)}
-            placeholder="New password (min 6 chars)"
-            className="w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+            placeholder="New password (min 8 chars)"
+            className={cn(inputCls, "w-full")}
           />
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-3 flex justify-end gap-2">
             <button onClick={() => setResetFor(null)} className="rounded-lg border border-line px-4 py-2 text-sm font-medium">
               Cancel
             </button>
             <button
-              disabled={busy}
-              onClick={doReset}
+              disabled={busy || newPw.length < 8}
+              onClick={() => doReset(false)}
               className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
             >
-              Reset
+              Set password
+            </button>
+          </div>
+        </Dialog>
+      )}
+
+      {/* Issued temp password — shown exactly once */}
+      {issuedPw && (
+        <Dialog title="Temporary password issued" onClose={() => setIssuedPw(null)}>
+          <p className="text-sm text-muted">
+            Share this with <span className="font-semibold text-ink">{issuedPw.email}</span>.
+            It won&apos;t be shown again, and they must change it at first sign-in.
+          </p>
+          <div className="mt-3 flex items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-sm">
+            <span className="flex-1 select-all">{issuedPw.password}</span>
+            <button
+              onClick={copyIssued}
+              className="rounded-md p-1.5 text-muted hover:bg-card hover:text-ink"
+              aria-label="Copy password"
+            >
+              {copied ? <Check size={15} className="text-good" /> : <Copy size={15} />}
+            </button>
+          </div>
+          <div className="mt-4 flex justify-end">
+            <button
+              onClick={() => setIssuedPw(null)}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+            >
+              Done
             </button>
           </div>
         </Dialog>
@@ -309,6 +462,9 @@ function Dialog({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
     >
       <div
         className="w-full max-w-sm rounded-2xl bg-card p-5 shadow-xl"
@@ -316,7 +472,7 @@ function Dialog({
       >
         <div className="mb-3 flex items-center justify-between">
           <h3 className="font-semibold">{title}</h3>
-          <button onClick={onClose} className="text-muted hover:text-ink">
+          <button onClick={onClose} className="text-muted hover:text-ink" aria-label="Close">
             <X size={18} />
           </button>
         </div>

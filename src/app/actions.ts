@@ -312,12 +312,19 @@ export async function updateExercise(
 }
 
 /** Delete an exercise. Blocked (with a count) if it's used in any workout,
- *  unless `force` is set — then its workout history is removed too. */
+ *  unless `force` is set — then its workout history is removed too. The
+ *  catalog is shared across users, so force-deleting history is admin-only. */
 export async function deleteExercise(
   id: number,
   force = false,
-): Promise<{ ok: boolean; usedIn?: number }> {
-  await requireUser();
+): Promise<{ ok: boolean; usedIn?: number; error?: string }> {
+  const me = await requireUser();
+  if (force && me.role !== "admin") {
+    return {
+      ok: false,
+      error: "Deleting an exercise's logged history affects every user — ask an admin.",
+    };
+  }
   const refs = await db
     .select({ id: workoutExercises.id })
     .from(workoutExercises)

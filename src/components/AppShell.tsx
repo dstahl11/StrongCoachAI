@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Shield,
   LogOut,
+  UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/login/actions";
@@ -114,6 +115,13 @@ export default function AppShell({
                     )}
                   </div>
                   <div className="my-1 h-px bg-line" />
+                  <Link
+                    href="/account"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-canvas"
+                  >
+                    <UserRound size={15} /> Your account
+                  </Link>
                   <form action={logout}>
                     <button
                       type="submit"

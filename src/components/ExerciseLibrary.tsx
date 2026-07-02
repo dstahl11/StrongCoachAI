@@ -35,6 +35,7 @@ export default function ExerciseLibrary({ exercises }: { exercises: Ex[] }) {
     id: number;
     usedIn?: number;
   } | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -77,9 +78,11 @@ export default function ExerciseLibrary({ exercises }: { exercises: Ex[] }) {
     startTransition(async () => {
       const res = await deleteExercise(id, force);
       if (!res.ok) {
-        setConfirmDelete({ id, usedIn: res.usedIn });
+        setDeleteError(res.error ?? null);
+        setConfirmDelete((cur) => ({ id, usedIn: res.usedIn ?? cur?.usedIn }));
       } else {
         setConfirmDelete(null);
+        setDeleteError(null);
         router.refresh();
       }
     });
@@ -208,9 +211,17 @@ export default function ExerciseLibrary({ exercises }: { exercises: Ex[] }) {
               workout{confirmDelete.usedIn === 1 ? "" : "s"}. Deleting it will
               also remove that workout history.
             </p>
+            {deleteError && (
+              <p className="mt-2 rounded-lg bg-bad/10 px-3 py-2 text-sm text-bad">
+                {deleteError}
+              </p>
+            )}
             <div className="mt-4 flex justify-end gap-2">
               <button
-                onClick={() => setConfirmDelete(null)}
+                onClick={() => {
+                  setConfirmDelete(null);
+                  setDeleteError(null);
+                }}
                 className="rounded-lg border border-line px-4 py-2 text-sm font-medium"
               >
                 Cancel
