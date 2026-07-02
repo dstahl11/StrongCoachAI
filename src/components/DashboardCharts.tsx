@@ -65,6 +65,7 @@ export function TonnageChart({
                 key={ex}
                 dataKey={ex}
                 stackId="t"
+                isAnimationActive={false}
                 fill={PALETTE[i % PALETTE.length]}
                 hide={hidden.has(ex)}
                 radius={i === exercises.length - 1 ? [3, 3, 0, 0] : undefined}
@@ -115,6 +116,7 @@ export function StrengthTrendChart({
               <Line
                 key={ex}
                 type="monotone"
+                isAnimationActive={false}
                 dataKey={ex}
                 stroke={PALETTE[i % PALETTE.length]}
                 strokeWidth={2}

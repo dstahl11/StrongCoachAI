@@ -214,6 +214,7 @@ export default function StatsHistoryModal({
                   )}
                   {series.e1rm && (
                     <Line
+                      isAnimationActive={false}
                       type="monotone"
                       dataKey="e1rm"
                       stroke="#8b5cf6"
@@ -224,6 +225,7 @@ export default function StatsHistoryModal({
                   )}
                   {series.recent && (
                     <Line
+                      isAnimationActive={false}
                       type="monotone"
                       dataKey="weight"
                       stroke="#06b6d4"
