@@ -235,56 +235,26 @@ export type ExercisePR = {
   date: string;
 };
 
-/** Best weight for each rep count (rep-max PRs) for an exercise. */
+/** Best weight for each rep count (rep-max PRs) for an exercise.
+ *  Single query: DISTINCT ON picks the heaviest set per rep count (earliest
+ *  date on ties) instead of a per-rep-count date lookup. */
 export async function getExercisePRs(
   exerciseId: number,
   userId: number,
 ): Promise<ExercisePR[]> {
-  const rows = await db
-    .select({
-      reps: loggedSets.reps,
-      weight: sql<string>`max(${loggedSets.weight})`.as("w"),
-    })
-    .from(loggedSets)
-    .innerJoin(
-      workoutExercises,
-      eq(workoutExercises.id, loggedSets.workoutExerciseId),
-    )
-    .innerJoin(workouts, eq(workouts.id, workoutExercises.workoutId))
-    .where(
-      and(
-        eq(workoutExercises.exerciseId, exerciseId),
-        eq(loggedSets.completed, true),
-        eq(workouts.userId, userId),
-      ),
-    )
-    .groupBy(loggedSets.reps)
-    .orderBy(asc(loggedSets.reps));
-
-  const out: ExercisePR[] = [];
-  for (const r of rows) {
-    const weight = num(r.weight);
-    const dateRow = await db
-      .select({ date: workouts.date })
-      .from(loggedSets)
-      .innerJoin(
-        workoutExercises,
-        eq(workoutExercises.id, loggedSets.workoutExerciseId),
-      )
-      .innerJoin(workouts, eq(workouts.id, workoutExercises.workoutId))
-      .where(
-        and(
-          eq(workoutExercises.exerciseId, exerciseId),
-          eq(loggedSets.reps, r.reps),
-          eq(loggedSets.weight, weight.toFixed(2)),
-          eq(workouts.userId, userId),
-        ),
-      )
-      .orderBy(asc(workouts.date))
-      .limit(1);
-    out.push({ reps: r.reps, weight, date: dateRow[0]?.date ?? "" });
-  }
-  return out;
+  const res = await db.execute(sql`
+    select distinct on (ls.reps) ls.reps, ls.weight, w.date
+    from logged_sets ls
+    join workout_exercises we on we.id = ls.workout_exercise_id
+    join workouts w on w.id = we.workout_id
+    where we.exercise_id = ${exerciseId}
+      and ls.completed
+      and w.user_id = ${userId}
+    order by ls.reps asc, ls.weight desc, w.date asc
+  `);
+  return (res.rows as { reps: number; weight: string; date: string }[]).map(
+    (r) => ({ reps: r.reps, weight: num(r.weight), date: r.date }),
+  );
 }
 
 /** All exercises in the (shared, global) catalog. */
@@ -426,9 +396,9 @@ export async function getStrengthTrend(
 
 /** Count of completed workouts for a user (athlete header). */
 export async function getCompletedCount(userId: number): Promise<number> {
-  const rows = await db
-    .select({ id: workouts.id })
+  const [row] = await db
+    .select({ n: sql<number>`count(*)`.mapWith(Number) })
     .from(workouts)
     .where(and(eq(workouts.userId, userId), eq(workouts.status, "complete")));
-  return rows.length;
+  return row?.n ?? 0;
 }

@@ -11,9 +11,39 @@
  */
 let started = false;
 
+/** Friendly startup report: what's configured, what's dormant, what's wrong. */
+function printEnvSummary() {
+  const lines: string[] = [];
+  if (!process.env.DATABASE_URL) {
+    lines.push("✗ DATABASE_URL is MISSING — the app cannot reach Postgres.");
+  } else {
+    lines.push("✓ database configured");
+  }
+  if (process.env.PORTKEY_API_KEY) {
+    lines.push("✓ AI coach configured (Portkey)");
+  } else {
+    lines.push("· AI coach dormant — set PORTKEY_API_KEY to enable chat + personalized notifications");
+  }
+  if (process.env.RESEND_API_KEY) {
+    lines.push(
+      process.env.COACH_FROM_EMAIL
+        ? "✓ email notifications configured (Resend)"
+        : "✓ email configured (Resend) — set COACH_FROM_EMAIL to send from your own domain",
+    );
+  } else {
+    lines.push("· email channel dormant — set RESEND_API_KEY to enable");
+  }
+  lines.push("· ntfy channel is per-user (Settings → Notifications); NTFY_SERVER overrides the default server");
+  if (process.env.NODE_ENV === "production" && !process.env.CRON_SECRET) {
+    lines.push("⚠ CRON_SECRET is unset — POST /api/coach/tick stays disabled (the in-process scheduler still runs)");
+  }
+  console.log(`[strongcoach] startup:\n  ${lines.join("\n  ")}`);
+}
+
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (started) return;
+  printEnvSummary();
   if (process.env.COACH_CRON === "0") {
     console.log("[coach] in-process scheduler disabled (COACH_CRON=0)");
     return;

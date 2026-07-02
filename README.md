@@ -83,7 +83,9 @@ create / edit / delete (delete is guarded when an exercise has history).
   - **schedule & adjust** workouts from chat, respecting your weight caps and excluded lifts,
   - **autonomously program** upcoming Starting-Strength sessions, progressed from your real lifts,
   - honor **blackout days** (travel) — never programs or nags on them,
-  - send a **morning digest** + **missed-workout reminders** by email (Resend) on a daily cron.
+  - send a **morning digest** + **missed-workout reminders** over **email (Resend)
+    and/or ntfy push**, at each user's local send time, with per-channel
+    "send test" buttons, quiet hours, and no duplicate sends across restarts.
 - **Calendar** — infinite-scroll month view + list view with completion dots and travel markers.
 - **Workout logging** — exercise cards (A / B / C…), `N × reps @ weight`, expandable per-set
   logging, warm-up calculator, demo links, comments, skip, and **Mark Complete**.
@@ -109,36 +111,57 @@ external service, so it runs fully self-hosted.
 - **Tailwind CSS v4** · **Recharts** · **lucide-react** · **date-fns**
 - **Drizzle ORM** on **Postgres** via the standard `node-postgres` driver — runs
   against any Postgres (local Docker, self-hosted, managed)
-- **Claude via Portkey** for the coach · **Resend** for email · **node-cron** for the daily tick
+- **Claude via Portkey** for the coach · pluggable notifications (**Resend** email, **ntfy** push) · **node-cron** for the daily tick (catch-up + persistent dedupe)
 - **bcryptjs** + DB sessions for auth
 
-## 🚀 Getting started
+## 🚀 Getting started (one command)
 
-> **Requires Node ≥ 20.9** (pinned to `22.14.0` via `.nvmrc` — run `nvm use`) and
-> **Docker** for the database.
+> Requires **Docker** — that's it.
+
+```bash
+git clone https://github.com/dstahl11/StrongCoachAI && cd StrongCoachAI
+docker compose up -d
+```
+
+That brings up Postgres, applies the schema, creates an admin account, and
+starts the app at **http://localhost:3000**. Grab the generated admin password
+from the init logs (you'll be asked to change it at first sign-in):
+
+```bash
+docker compose logs init | grep -A2 "admin account"
+```
+
+Optional knobs — set as environment variables (or in a `.env` file next to
+`docker-compose.yml`) before `docker compose up`:
+
+| Variable | Effect |
+| --- | --- |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | choose the first admin's credentials instead of generated ones |
+| `SEED_DEMO=1` | load ~16 weeks of demo training history (pairs with `TODAY_OVERRIDE=2026-06-27`) |
+| `CRON_SECRET` | enables `POST /api/coach/tick` for an external cron (the built-in scheduler runs regardless) |
+| `PORTKEY_API_KEY` + `PORTKEY_INTEGRATION` | turn on the AI coach (chat + personalized notification copy) |
+| `RESEND_API_KEY` + `COACH_FROM_EMAIL` | turn on the email notification channel |
+| `NTFY_SERVER` | default ntfy server for push notifications (default `https://ntfy.sh`; topics are per-user in Settings) |
+| `TZ` | container timezone (users can also set a per-user timezone in Settings) |
+
+Everything optional stays **dormant** when unset — the app runs fine without any
+of it, and the startup log prints a friendly summary of what's configured.
+
+### Local development
+
+> Requires **Node ≥ 20.9** (pinned to `22.14.0` via `.nvmrc` — run `nvm use`).
 
 ```bash
 npm install
+docker compose up -d db          # just the database
+cp .env.example .env.local       # then fill in keys as needed
 
-# 1) Start Postgres (see docker-compose.yml)
-docker compose up -d
-
-# 2) Configure env (copy the template, then fill in keys)
-cp .env.example .env.local
-
-# 3) Push the schema + seed demo history, then create your admin account
-npm run db:push
-npm run db:seed
+npm run db:push                  # sync schema
+npm run db:seed                  # optional demo history
 npm run db:create-admin -- you@example.com 'your-password' 'Your Name'
 
-# 4) Run it
-npm run dev          # http://localhost:3000
+npm run dev                      # http://localhost:3000
 ```
-
-`DATABASE_URL` in `.env.local` is the only thing to change to point at a
-different Postgres. The AI coach needs `PORTKEY_API_KEY` + `PORTKEY_INTEGRATION`;
-email reminders need `RESEND_API_KEY` + `COACH_FROM_EMAIL` (all optional — the
-app runs without them, the coach features just stay dormant).
 
 ## 📜 Scripts
 
@@ -160,9 +183,24 @@ performance). PRs, e1RM, tonnage and the charts are all derived from
 `logged_sets`. The coach adds `coach_profile`, `coach_memories`, `chat_messages`,
 `blackout_days`, and `coach_events`. See [`src/db/schema.ts`](src/db/schema.ts).
 
+## ⏰ Notifications & scheduling
+
+Delivery is a small pluggable **notifier interface** (`src/lib/notify/`) with
+email + ntfy backends — adding Pushover/Telegram/webhooks later is a ~50-line
+backend plus a settings card. The daily tick runs in-process every 15 minutes
+with **catch-up semantics**: each user fires once their *local* hour reaches
+their configured send hour, dedupe is persisted per-channel in `coach_events`
+(failed sends retry a few times; restarts never double-send), and quiet hours
+suppress late catch-ups. Admins get a "Run check now" button and every user sees
+a recent-notifications log in Settings. Prefer an external scheduler? Set
+`COACH_CRON=0` and point a system cron at `POST /api/coach/tick` with your
+`CRON_SECRET`.
+
 ## 📝 Notes
 
-- Deploys as a **Docker container** with a Postgres container alongside it.
+- Deploys as a **Docker container** with a Postgres container alongside it
+  (see `Dockerfile` + `docker-compose.yml`; the `init` service makes first-run
+  and upgrades idempotent).
 - The coach explicitly respects stated injury limits and defers pain to a
   professional — it is not medical advice.
 

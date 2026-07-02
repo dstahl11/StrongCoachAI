@@ -1,3 +1,12 @@
+# Full self-hosted stack: `docker compose up -d` → login page with an admin
+# account (see the init service's logs for the generated password).
+#
+# Dev tip: for local `npm run dev` you only need the database:
+#   docker compose up -d db
+#
+# NOTE: the db user/database/container keep the original "stronglog" names —
+# renaming them would orphan the existing data volume.
+
 services:
   db:
     image: postgres:16-alpine
@@ -5,7 +14,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: stronglog
-      POSTGRES_PASSWORD: stronglog
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stronglog}
       POSTGRES_DB: stronglog
     ports:
       - "5432:5432"
@@ -16,6 +25,49 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # one-shot: schema push + admin bootstrap (+ optional demo seed)
+  init:
+    build:
+      context: .
+      target: init
+    environment:
+      DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SEED_DEMO: ${SEED_DEMO:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+    container_name: strongcoach-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
+      CRON_SECRET: ${CRON_SECRET:-}
+      # AI coach (optional)
+      PORTKEY_API_KEY: ${PORTKEY_API_KEY:-}
+      PORTKEY_INTEGRATION: ${PORTKEY_INTEGRATION:-}
+      COACH_MODEL: ${COACH_MODEL:-}
+      # notifications (optional)
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      COACH_FROM_EMAIL: ${COACH_FROM_EMAIL:-}
+      NTFY_SERVER: ${NTFY_SERVER:-}
+      # misc
+      TZ: ${TZ:-}
+      TODAY_OVERRIDE: ${TODAY_OVERRIDE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
 
 volumes:
   stronglog-pgdata:
