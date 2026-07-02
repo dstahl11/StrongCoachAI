@@ -343,7 +343,7 @@ export default function NotificationSettings({
             <span className="flex items-center gap-2 text-sm font-semibold">
               <Mail size={15} className="text-brand-600" /> Email
               {stateFor("email") && !stateFor("email")!.configured && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[11px] font-medium text-warn">
                   {stateFor("email")!.reason}
                 </span>
               )}
@@ -397,7 +397,7 @@ export default function NotificationSettings({
             <span className="flex items-center gap-2 text-sm font-semibold">
               <Smartphone size={15} className="text-brand-600" /> ntfy push
               {stateFor("ntfy") && !stateFor("ntfy")!.configured && (
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                <span className="rounded-full bg-warn-bg px-2 py-0.5 text-[11px] font-medium text-warn">
                   {stateFor("ntfy")!.reason}
                 </span>
               )}

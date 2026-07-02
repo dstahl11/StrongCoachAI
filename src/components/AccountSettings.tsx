@@ -62,7 +62,7 @@ export default function AccountSettings({
       <h1 className="mb-4 text-xl font-bold">Your account</h1>
 
       {passwordChangeRequired && (
-        <div className="mb-4 rounded-xl border border-amber-600/30 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+        <div className="mb-4 rounded-xl border border-warn/30 bg-warn-bg px-4 py-3 text-sm text-warn">
           Your password was set by an admin — please choose a new one below before
           you keep going.
         </div>

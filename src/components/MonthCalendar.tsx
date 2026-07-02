@@ -48,7 +48,7 @@ export default function MonthCalendar({
     [blackouts],
   );
 
-  const todayDate = parseISO(today + "T00:00:00");
+  const todayDate = useMemo(() => parseISO(today + "T00:00:00"), [today]);
 
   const months = useMemo(() => {
     const first = statuses.length
@@ -59,7 +59,7 @@ export default function MonthCalendar({
       start: startOfMonth(first < todayDate ? first : todayDate),
       end: startOfMonth(last),
     });
-  }, [statuses, today]);
+  }, [statuses, todayDate]);
 
   // Jump to current month on mount (newest data is near "today").
   useEffect(() => {
@@ -96,6 +96,13 @@ export default function MonthCalendar({
           ))}
         </select>
       </div>
+
+      {statuses.length === 0 && (
+        <div className="mx-4 mt-3 rounded-xl border border-dashed border-line bg-canvas px-4 py-3 text-sm text-muted">
+          No workouts yet — tap any day to plan your first session, or ask your
+          coach to program your week.
+        </div>
+      )}
 
       <div
         ref={scrollRef}
@@ -179,7 +186,7 @@ function Month({
               className={cn(
                 "relative flex aspect-square flex-col items-center justify-center gap-1 rounded-lg text-sm transition",
                 inMonth ? "hover:bg-canvas" : "text-muted/40",
-                away && !isToday && "bg-amber-50 text-amber-700",
+                away && !isToday && "bg-warn-bg text-warn",
                 isToday && "bg-ink text-white hover:bg-ink",
                 !inMonth && "pointer-events-none opacity-40",
               )}
@@ -188,7 +195,7 @@ function Month({
                 {format(d, "d")}
               </span>
               {away ? (
-                <Plane size={11} className={isToday ? "text-white" : "text-amber-600"} />
+                <Plane size={11} className={isToday ? "text-white" : "text-warn"} />
               ) : (
                 <span
                   className={cn("h-1.5 w-1.5 rounded-full", dot || "bg-transparent")}

@@ -47,6 +47,7 @@ export default function CoachChat({
   const [messages, setMessages] = useState<Msg[]>(initialMessages);
   const [input, setInput] = useState("");
   const [actions, setActions] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -59,23 +60,36 @@ export default function CoachChat({
     if (!t || pending) return;
     setInput("");
     setActions([]);
+    setError(null);
     setMessages((m) => [...m, { id: `u-${Date.now()}`, role: "user", content: t }]);
     startTransition(async () => {
-      const res = await sendCoachMessage(t);
+      let res: Awaited<ReturnType<typeof sendCoachMessage>>;
+      try {
+        res = await sendCoachMessage(t);
+      } catch {
+        res = {
+          reply: "",
+          actions: [],
+          error: "Something went wrong sending that. Try again in a moment.",
+        };
+      }
       setActions(res.actions);
-      setMessages((m) => [
-        ...m,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          content: res.reply || "(no response)",
-        },
-      ]);
+      setError(res.error ?? null);
+      if (res.reply || !res.error) {
+        setMessages((m) => [
+          ...m,
+          {
+            id: `a-${Date.now()}`,
+            role: "assistant",
+            content: res.reply || "(no response)",
+          },
+        ]);
+      }
     });
   }
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-3.5rem)] max-w-2xl flex-col px-4">
+    <div className="mx-auto flex h-[calc(100dvh-3.5rem-5rem)] max-w-2xl flex-col px-4 sm:h-[calc(100dvh-3.5rem)]">
       {/* Header */}
       <div className="flex items-center justify-between py-3">
         <div className="flex items-center gap-2.5">
@@ -115,7 +129,7 @@ export default function CoachChat({
       </div>
 
       {!configured && (
-        <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <div className="mb-3 rounded-xl border border-warn/30 bg-warn-bg px-3 py-2 text-sm text-warn">
           The coach isn&apos;t connected yet. Add <code>PORTKEY_API_KEY</code> to{" "}
           <code>.env.local</code> and restart to start chatting.
         </div>
@@ -179,6 +193,14 @@ export default function CoachChat({
           <div className="flex justify-start">
             <div className="flex items-center gap-2 rounded-2xl border border-line bg-card px-3.5 py-2.5 text-sm text-muted">
               <Loader2 size={14} className="animate-spin" /> {coachName} is thinking…
+            </div>
+          </div>
+        )}
+
+        {error && !pending && (
+          <div className="flex justify-start">
+            <div className="rounded-2xl border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-sm text-bad">
+              {error}
             </div>
           </div>
         )}

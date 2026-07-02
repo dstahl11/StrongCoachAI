@@ -48,8 +48,8 @@ export default function AppShell({
 
   return (
     <div className="flex min-h-screen">
-      {/* Left icon rail */}
-      <nav className="sticky top-0 flex h-screen w-14 flex-col items-center gap-1 border-r border-line bg-card py-3">
+      {/* Left icon rail (desktop) */}
+      <nav className="sticky top-0 hidden h-screen w-14 flex-col items-center gap-1 border-r border-line bg-card py-3 sm:flex">
         <Link
           href="/calendar"
           className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white"
@@ -135,8 +135,32 @@ export default function AppShell({
             )}
           </div>
         </header>
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pb-20 sm:pb-0">{children}</main>
       </div>
+
+      {/* Bottom tab bar (mobile) */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 flex items-stretch justify-around border-t border-line bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden"
+        aria-label="Primary"
+      >
+        {nav.map((item) => {
+          const active = item.match.some((m) => pathname.startsWith(m));
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={cn(
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
+                active ? "text-brand-600" : "text-muted",
+              )}
+            >
+              <Icon size={20} />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

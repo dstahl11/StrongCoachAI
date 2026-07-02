@@ -74,7 +74,7 @@ const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const KINDS = ["injury", "constraint", "preference", "goal", "note"];
 const KIND_COLOR: Record<string, string> = {
   injury: "bg-bad/10 text-bad",
-  constraint: "bg-amber-100 text-amber-700",
+  constraint: "bg-warn-bg text-warn",
   preference: "bg-brand-50 text-brand-600",
   goal: "bg-good/10 text-good",
   note: "bg-canvas text-muted",
@@ -333,7 +333,7 @@ export default function CoachSettings({
         {/* Blackout days */}
         <div className="mt-5 border-t border-line pt-4">
           <div className="flex items-center gap-2 text-sm font-semibold">
-            <Plane size={15} className="text-amber-600" /> Blackout days (travel)
+            <Plane size={15} className="text-warn" /> Blackout days (travel)
           </div>
           <p className="mt-1 text-xs text-muted">
             The coach won&apos;t program or nag on these days.

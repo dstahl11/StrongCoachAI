@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  Send,
   Plus,
   ChevronDown,
   Trophy,
@@ -43,6 +42,7 @@ export default function WorkoutDay({
   workout,
   summary,
   exercises,
+  initials,
 }: {
   date: string;
   prev: string;
@@ -50,11 +50,11 @@ export default function WorkoutDay({
   workout: WorkoutView | null;
   summary: Summary[];
   exercises: { id: number; name: string }[];
+  initials: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [notes, setNotes] = useState(workout?.notes ?? "");
   const [notesEditing, setNotesEditing] = useState(false);
-  const [sent, setSent] = useState(false);
   const [showPRs, setShowPRs] = useState(true);
   const [show1RM, setShow1RM] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -104,6 +104,7 @@ export default function WorkoutDay({
                   we={we}
                   date={date}
                   letter={LETTERS[i]}
+                  initials={initials}
                 />
               ))}
             </div>
@@ -122,7 +123,7 @@ export default function WorkoutDay({
               }}
             />
 
-            {/* Complete / Send */}
+            {/* Complete */}
             <div className="mt-4 flex gap-2">
               {complete ? (
                 <button
@@ -147,20 +148,6 @@ export default function WorkoutDay({
                   <CheckCircle2 size={18} /> Mark Complete
                 </button>
               )}
-              <button
-                onClick={() => {
-                  setSent(true);
-                  setTimeout(() => setSent(false), 2000);
-                }}
-                className={cn(
-                  "flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold",
-                  sent
-                    ? "bg-good text-white"
-                    : "bg-brand-700 text-white hover:bg-brand-600",
-                )}
-              >
-                <Send size={16} /> {sent ? "Sent" : "Send"}
-              </button>
             </div>
 
             {/* Workout comment */}
@@ -200,7 +187,7 @@ export default function WorkoutDay({
                   className="flex items-center gap-2 text-sm text-muted hover:text-ink"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-canvas text-[10px] font-bold ring-1 ring-line">
-                    DS
+                    {initials}
                   </span>
                   {notes || "Add comment"}
                 </button>

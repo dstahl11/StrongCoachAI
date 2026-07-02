@@ -37,18 +37,40 @@ export default function StatsHistoryModal({
   onClose: () => void;
 }) {
   const [data, setData] = useState<Data | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [range, setRange] = useState<(typeof RANGES)[number]["key"]>("3mo");
   const [series, setSeries] = useState({ recent: true, prs: true, e1rm: true });
 
   useEffect(() => {
     if (!open) return;
+    let cancelled = false;
+    async function load() {
+      try {
+        const r = await fetch(`/api/exercise/${exerciseId}/stats`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = (await r.json()) as Data;
+        if (cancelled) return;
+        setData(d);
+        setError(false);
+      } catch {
+        if (!cancelled) setError(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, exerciseId, reloadKey]);
+
+  function retry() {
     setLoading(true);
-    fetch(`/api/exercise/${exerciseId}/stats`)
-      .then((r) => r.json())
-      .then((d) => setData(d))
-      .finally(() => setLoading(false));
-  }, [open, exerciseId]);
+    setError(false);
+    setReloadKey((k) => k + 1);
+  }
 
   const cutoff = useMemo(() => {
     const days = RANGES.find((r) => r.key === range)!.days;
@@ -80,7 +102,17 @@ export default function StatsHistoryModal({
 
   return (
     <Modal open={open} onClose={onClose} title={`${data?.name ?? ""} stats & history`}>
-      {loading || !data ? (
+      {error ? (
+        <div className="py-16 text-center">
+          <p className="text-sm text-muted">Couldn&apos;t load stats.</p>
+          <button
+            onClick={retry}
+            className="mt-3 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:bg-canvas"
+          >
+            Retry
+          </button>
+        </div>
+      ) : loading || !data ? (
         <div className="py-16 text-center text-sm text-muted">Loading…</div>
       ) : (
         <div>

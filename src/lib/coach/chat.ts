@@ -15,6 +15,8 @@ const MAX_TOOL_ROUNDS = 6;
 export type ChatResult = {
   reply: string;
   actions: string[]; // tool names executed this turn (for inline UI hints)
+  /** Friendly message when the LLM gateway couldn't be reached. */
+  error?: string;
 };
 
 /** Load recent persisted transcript as OpenAI-format messages. */
@@ -57,12 +59,25 @@ export async function runChat(
   let reply = "";
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
-    const res: any = await client.chat.completions.create({
-      model,
-      max_tokens: 1200,
-      messages,
-      tools: TOOL_DEFS,
-    });
+    let res: any;
+    try {
+      res = await client.chat.completions.create({
+        model,
+        max_tokens: 1200,
+        messages,
+        tools: TOOL_DEFS,
+      });
+    } catch (e) {
+      // Surface a friendly, non-crashing reply; the user message is already
+      // persisted, so they can just resend once the gateway recovers.
+      console.error("[coach] chat completion failed", e);
+      return {
+        reply: "",
+        actions,
+        error:
+          "I couldn't reach the AI gateway just now. Give it a moment and send that again.",
+      };
+    }
     const msg = res.choices?.[0]?.message;
     if (!msg) break;
 

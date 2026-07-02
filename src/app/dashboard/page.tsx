@@ -48,7 +48,7 @@ export default async function DashboardPage({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold">Dashboard</h1>
-          <p className="text-sm text-muted">davidstahl11@gmail.com</p>
+          <p className="text-sm text-muted">{user.email}</p>
         </div>
         <div className="flex flex-wrap rounded-xl border border-line bg-card p-0.5 text-xs">
           {RANGES.map((r) => (

@@ -10,7 +10,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts";
 import { format, parseISO } from "date-fns";
@@ -43,23 +42,23 @@ export function TonnageChart({
       <div className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-            <CartesianGrid stroke="#eef0f3" vertical={false} />
+            <CartesianGrid vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 10, fill: "#9ca3af" }}
+              tick={{ fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               minTickGap={28}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: "#9ca3af" }}
+              tick={{ fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               width={44}
               tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : `${v}`)}
             />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: "1px solid #e5e7eb", fontSize: 12 }}
+              contentStyle={{ borderRadius: 12, borderColor: "var(--color-line)", backgroundColor: "var(--color-card)", color: "var(--color-ink)", fontSize: 12 }}
             />
             {exercises.map((ex, i) => (
               <Bar
@@ -93,23 +92,23 @@ export function StrengthTrendChart({
       <div className="h-72 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-            <CartesianGrid stroke="#eef0f3" vertical={false} />
+            <CartesianGrid vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 10, fill: "#9ca3af" }}
+              tick={{ fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               minTickGap={28}
             />
             <YAxis
-              tick={{ fontSize: 10, fill: "#9ca3af" }}
+              tick={{ fontSize: 10 }}
               tickLine={false}
               axisLine={false}
               width={40}
               domain={["dataMin - 20", "dataMax + 20"]}
             />
             <Tooltip
-              contentStyle={{ borderRadius: 12, border: "1px solid #e5e7eb", fontSize: 12 }}
+              contentStyle={{ borderRadius: 12, borderColor: "var(--color-line)", backgroundColor: "var(--color-card)", color: "var(--color-ink)", fontSize: 12 }}
               formatter={(v) => [`${Number(v)} lb e1RM`, ""]}
             />
             {exercises.map((ex, i) => (

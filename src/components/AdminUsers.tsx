@@ -255,7 +255,7 @@ export default function AdminUsers({
                     {u.mustChangePassword && (
                       <span
                         title="Has a temporary password — must change it at next sign-in"
-                        className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700"
+                        className="rounded-full bg-warn-bg px-1.5 py-0.5 text-[10px] font-medium text-warn"
                       >
                         temp pw
                       </span>

@@ -1,5 +1,5 @@
 import { getWorkoutByDate, getExercises } from "@/lib/queries";
-import { requireUser } from "@/lib/auth/current-user";
+import { requireUser, publicUser } from "@/lib/auth/current-user";
 import { shiftISO } from "@/lib/dates";
 import { epley1RM } from "@/lib/strength";
 import WorkoutDay from "@/components/WorkoutDay";
@@ -60,6 +60,7 @@ export default async function DayPage({
       workout={workout}
       summary={summary}
       exercises={exercises.map((e) => ({ id: e.id, name: e.name }))}
+      initials={publicUser(user).initials}
     />
   );
 }

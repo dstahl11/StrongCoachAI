@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import {
   PlayCircle,
   LineChart,
@@ -53,10 +53,12 @@ export default function ExerciseCard({
   we,
   date,
   letter,
+  initials,
 }: {
   we: WorkoutExerciseView;
   date: string;
   letter: string;
+  initials: string;
 }) {
   const [groups, setGroups] = useState<Group[]>(() => buildGroups(we));
   const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -68,15 +70,6 @@ export default function ExerciseCard({
   const [videoEditing, setVideoEditing] = useState(false);
   const [video, setVideo] = useState(we.videoUrl ?? "");
   const [, startTransition] = useTransition();
-
-  const totalDone = useMemo(
-    () => groups.reduce((n, g) => n + g.rows.filter((r) => r.completed).length, 0),
-    [groups],
-  );
-  const totalSets = useMemo(
-    () => groups.reduce((n, g) => n + g.rows.length, 0),
-    [groups],
-  );
 
   function persist(next: Group[]) {
     setGroups(next);
@@ -358,7 +351,7 @@ export default function ExerciseCard({
                 className="flex w-full items-center gap-2 text-left text-sm text-muted hover:text-ink"
               >
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-canvas text-[10px] font-bold ring-1 ring-line">
-                  DS
+                  {initials}
                 </span>
                 {comment || `Add ${we.exercise.name} comment`}
               </button>
