@@ -14,8 +14,41 @@ respects your injuries, and emails you when you skip a session.
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38BDF8?logo=tailwindcss&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres-Drizzle%20ORM-4169E1?logo=postgresql&logoColor=white)
 ![Claude](https://img.shields.io/badge/AI-Claude%20via%20Portkey-D97757?logo=anthropic&logoColor=white)
+[![CI](https://github.com/dstahl11/StrongCoachAI/actions/workflows/ci.yml/badge.svg)](https://github.com/dstahl11/StrongCoachAI/actions/workflows/ci.yml)
+
+<br/>
+
+**[AI Coach](#-meet-hank--your-ai-coach)** &nbsp;·&nbsp; **[Notifications](#-notifications-your-way)** &nbsp;·&nbsp; **[Dashboard](#-dashboard--progress)** &nbsp;·&nbsp; **[Quickstart](#-getting-started-one-command)** &nbsp;·&nbsp; **[Features](#-features)**
 
 </div>
+
+---
+
+<table>
+<tr>
+<td width="33%" align="center" valign="top">
+
+### 🤖 AI coach
+
+Programs your next session, remembers your injuries and goals, and nudges you when you slip.
+
+</td>
+<td width="33%" align="center" valign="top">
+
+### 📈 Real progress
+
+PRs, estimated-1RM, tonnage and consistency — every metric derived from the sets you actually log.
+
+</td>
+<td width="33%" align="center" valign="top">
+
+### 🐳 Self-hosted
+
+One `docker compose up` to a running app with your own admin. Your box, your data.
+
+</td>
+</tr>
+</table>
 
 ---
 
