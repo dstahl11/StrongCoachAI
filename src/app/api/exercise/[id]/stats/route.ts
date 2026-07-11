@@ -13,6 +13,9 @@ export async function GET(
 ) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (user.mustChangePassword) {
+    return NextResponse.json({ error: "password_change_required" }, { status: 403 });
+  }
   const { id } = await params;
   const exerciseId = Number(id);
   if (!Number.isFinite(exerciseId)) {

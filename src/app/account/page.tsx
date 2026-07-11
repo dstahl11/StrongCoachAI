@@ -3,20 +3,15 @@ import AccountSettings from "@/components/AccountSettings";
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ pw?: string }>;
-}) {
-  const user = await requireUser();
-  const { pw } = await searchParams;
+export default async function AccountPage() {
+  const user = await requireUser({ allowPasswordChange: true });
 
   return (
     <AccountSettings
       email={user.email}
       name={user.name}
       role={user.role}
-      passwordChangeRequired={pw === "required" || user.mustChangePassword}
+      passwordChangeRequired={user.mustChangePassword}
     />
   );
 }

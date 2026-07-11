@@ -10,7 +10,7 @@ export default async function LoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   const user = await getCurrentUser();
-  if (user) redirect("/calendar");
+  if (user) redirect(user.mustChangePassword ? "/account?pw=required" : "/calendar");
   const { next } = await searchParams;
   return <LoginForm next={next ?? "/calendar"} />;
 }

@@ -18,7 +18,7 @@ export async function changeOwnPassword(data: {
   next: string;
   confirm: string;
 }): Promise<AccountResult> {
-  const me = await requireUser();
+  const me = await requireUser({ allowPasswordChange: true });
 
   if (data.next !== data.confirm) {
     return { ok: false, error: "New passwords don't match." };
