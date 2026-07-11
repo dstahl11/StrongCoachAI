@@ -168,15 +168,17 @@ function Month({
           const iso = format(d, "yyyy-MM-dd");
           const inMonth = isSameMonth(d, month);
           const status = statusByDate.get(iso);
-          const isToday = format(today, "yyyy-MM-dd") === iso;
+          const todayIso = format(today, "yyyy-MM-dd");
+          const isToday = todayIso === iso;
           const away = inMonth ? blackoutFor(iso) : null;
+          const isMissed = status === "upcoming" && iso < todayIso && !away;
           const dot =
             status === "complete"
               ? "bg-good"
-              : status === "upcoming"
-                ? "bg-brand-500"
-                : status === "skipped"
-                  ? "bg-bad"
+              : isMissed
+                ? "bg-bad"
+                : status === "upcoming"
+                  ? "bg-brand-500"
                   : "";
           return (
             <button
