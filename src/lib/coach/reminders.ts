@@ -225,7 +225,7 @@ export async function composeDigest(
     day === "workout"
       ? `<div style="margin-top:12px;padding:12px;background:#eff5ff;border-radius:10px">
            <div style="font-weight:600;margin-bottom:6px">Today's session</div>
-           ${lines.map((l) => `<div>• ${l}</div>`).join("")}
+           ${lines.map((l) => `<div>• ${escapeHtml(l)}</div>`).join("")}
          </div>`
       : "";
 
@@ -262,7 +262,7 @@ export async function composeReminder(
     `Looks like ${fmt.dayShort(miss.date)} got away from you. No guilt — just get the next one in. Want me to reschedule it?`;
   const planHtml = miss.lines.length
     ? `<div style="margin-top:12px;padding:12px;background:#fef2f2;border-radius:10px">
-         ${miss.lines.map((l) => `<div>• ${l}</div>`).join("")}
+         ${miss.lines.map((l) => `<div>• ${escapeHtml(l)}</div>`).join("")}
        </div>`
     : "";
   const subject = `You missed ${fmt.dayShort(miss.date)} — let's get back on track`;
