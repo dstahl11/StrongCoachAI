@@ -17,7 +17,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stronglog}
       POSTGRES_DB: stronglog
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - stronglog-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -52,6 +52,7 @@ services:
     environment:
       DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
       CRON_SECRET: ${CRON_SECRET:-}
+      COACH_CRON: ${COACH_CRON:-}
       # AI coach (optional)
       PORTKEY_API_KEY: ${PORTKEY_API_KEY:-}
       PORTKEY_INTEGRATION: ${PORTKEY_INTEGRATION:-}

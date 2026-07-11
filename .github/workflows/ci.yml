@@ -21,3 +21,15 @@ jobs:
         env:
           # build never connects, but the pg client wants a URL shape at init
           DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
