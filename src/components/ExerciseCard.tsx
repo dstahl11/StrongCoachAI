@@ -109,7 +109,7 @@ export default function ExerciseCard({
       {/* Header row */}
       <div className="flex items-center justify-between gap-2 rounded-t-2xl bg-brand-50 px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand-600 text-sm font-bold text-on-accent">
             {letter}
           </span>
           <span className="truncate font-bold">{we.exercise.name}</span>
@@ -120,9 +120,9 @@ export default function ExerciseCard({
               href={we.exercise.demoUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-1 font-medium text-brand-600 hover:underline sm:flex"
+              className="flex items-center gap-1 font-medium text-brand-600 hover:underline"
             >
-              <PlayCircle size={16} /> Demo
+              <PlayCircle size={16} /> <span className="hidden sm:inline">Demo</span>
             </a>
           )}
           <button
@@ -245,9 +245,9 @@ export default function ExerciseCard({
                           <button
                             onClick={() => updateRow(gi, ri, { completed: !r.completed })}
                             className={cn(
-                              "ml-auto flex h-7 w-7 items-center justify-center rounded-full border transition",
+                              "-my-1 ml-auto flex h-9 w-9 items-center justify-center rounded-full border transition",
                               r.completed
-                                ? "border-good bg-good text-white"
+                                ? "border-good bg-good text-on-accent"
                                 : "border-line text-transparent hover:border-good",
                             )}
                             aria-label="Toggle set complete"
@@ -311,7 +311,7 @@ export default function ExerciseCard({
                   setVideoEditing(false);
                   startTransition(() => saveExerciseVideo(we.id, video, date));
                 }}
-                className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+                className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-on-accent"
               >
                 Save
               </button>
@@ -340,7 +340,7 @@ export default function ExerciseCard({
                     setCommentEditing(false);
                     startTransition(() => saveExerciseComment(we.id, comment, date));
                   }}
-                  className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+                  className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-on-accent"
                 >
                   Save
                 </button>
@@ -350,7 +350,7 @@ export default function ExerciseCard({
                 onClick={() => setCommentEditing(true)}
                 className="flex w-full items-center gap-2 text-left text-sm text-muted hover:text-ink"
               >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-canvas text-[10px] font-bold ring-1 ring-line">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-canvas text-[11px] font-bold ring-1 ring-line">
                   {initials}
                 </span>
                 {comment || `Add ${we.exercise.name} comment`}

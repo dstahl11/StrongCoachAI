@@ -17,13 +17,20 @@ import { cn } from "@/lib/utils";
 import type { TonnagePoint, TrendPoint } from "@/lib/queries";
 
 const PALETTE = [
-  "#06b6d4",
-  "#3b82f6",
-  "#ec4899",
-  "#8b5cf6",
-  "#f59e0b",
-  "#10b981",
-  "#ef4444",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+  "var(--chart-7)",
+];
+
+// round the auto domain outward to clean 25 lb steps so axis ticks land on
+// round numbers instead of dataMin/dataMax offsets
+const niceDomain: [(min: number) => number, (max: number) => number] = [
+  (min) => Math.max(0, Math.floor((min - 10) / 25) * 25),
+  (max) => Math.ceil((max + 10) / 25) * 25,
 ];
 
 const shortDate = (iso: string) => format(parseISO(iso + "T00:00:00"), "MMM d");
@@ -36,12 +43,21 @@ export function TonnageChart({
   exercises: string[];
 }) {
   const [hidden, setHidden] = useState<Set<string>>(new Set());
+  // recharts 3.9 renders the tooltip on mount for stacked bars with sparse
+  // keys; gate it on real pointer presence so it can't appear at rest
+  const [hovering, setHovering] = useState(false);
   const data = points.map((p) => ({ ...p, label: shortDate(p.date as string) }));
   return (
     <div>
       <div className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+          <BarChart
+            data={data}
+            margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+            accessibilityLayer={false}
+            onMouseMove={() => setHovering(true)}
+            onMouseLeave={() => setHovering(false)}
+          >
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="label"
@@ -58,6 +74,8 @@ export function TonnageChart({
               tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : `${v}`)}
             />
             <Tooltip
+              active={hovering ? undefined : false}
+              cursor={{ fill: "var(--color-line)", fillOpacity: 0.35 }}
               contentStyle={{ borderRadius: 12, borderColor: "var(--color-line)", backgroundColor: "var(--color-card)", color: "var(--color-ink)", fontSize: 12 }}
             />
             {exercises.map((ex, i) => (
@@ -106,9 +124,10 @@ export function StrengthTrendChart({
               tickLine={false}
               axisLine={false}
               width={40}
-              domain={["dataMin - 20", "dataMax + 20"]}
+              domain={niceDomain}
             />
             <Tooltip
+              cursor={{ stroke: "var(--color-line)" }}
               contentStyle={{ borderRadius: 12, borderColor: "var(--color-line)", backgroundColor: "var(--color-card)", color: "var(--color-ink)", fontSize: 12 }}
               formatter={(v) => [`${Number(v)} lb e1RM`, ""]}
             />

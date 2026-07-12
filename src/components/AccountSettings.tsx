@@ -90,7 +90,7 @@ export default function AccountSettings({
           <button
             onClick={saveName}
             disabled={nameBusy}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700 disabled:opacity-50"
           >
             Save
           </button>
@@ -148,7 +148,7 @@ export default function AccountSettings({
           <button
             onClick={savePassword}
             disabled={pwBusy || !current || !next || !confirm}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700 disabled:opacity-50"
           >
             {pwBusy && <Loader2 size={14} className="animate-spin" />} Change password
           </button>

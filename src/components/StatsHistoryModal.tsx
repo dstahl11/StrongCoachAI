@@ -27,6 +27,12 @@ const RANGES = [
 
 type Data = { name: string; history: HistoryEntry[]; prs: ExercisePR[] };
 
+// round the auto domain outward to clean 25 lb steps (see DashboardCharts)
+const niceDomain: [(min: number) => number, (max: number) => number] = [
+  (min) => Math.max(0, Math.floor((min - 10) / 25) * 25),
+  (max) => Math.ceil((max + 10) / 25) * 25,
+];
+
 export default function StatsHistoryModal({
   exerciseId,
   open,
@@ -101,7 +107,7 @@ export default function StatsHistoryModal({
   }, [data, cutoff]);
 
   return (
-    <Modal open={open} onClose={onClose} title={`${data?.name ?? ""} stats & history`}>
+    <Modal open={open} onClose={onClose} title={data ? `${data.name} — Stats & history` : "Stats & history"}>
       {error ? (
         <div className="py-16 text-center">
           <p className="text-sm text-muted">Couldn&apos;t load stats.</p>
@@ -113,7 +119,18 @@ export default function StatsHistoryModal({
           </button>
         </div>
       ) : loading || !data ? (
-        <div className="py-16 text-center text-sm text-muted">Loading…</div>
+        <div className="py-4">
+          <div className="skeleton h-4 w-24" />
+          <div className="mt-3 flex gap-2">
+            <div className="skeleton h-7 w-20" />
+            <div className="skeleton h-7 w-16" />
+            <div className="skeleton h-7 w-16" />
+          </div>
+          <div className="skeleton mt-4 h-64 w-full" />
+          <div className="skeleton mt-6 h-4 w-20" />
+          <div className="skeleton mt-3 h-12 w-full" />
+          <div className="skeleton mt-2 h-12 w-full" />
+        </div>
       ) : (
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-muted">
@@ -123,21 +140,21 @@ export default function StatsHistoryModal({
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2 text-xs">
               <Toggle
-                color="#06b6d4"
+                color="var(--chart-1)"
                 active={series.recent}
                 onClick={() => setSeries((s) => ({ ...s, recent: !s.recent }))}
               >
                 Recent
               </Toggle>
               <Toggle
-                color="#f59e0b"
+                color="var(--chart-5)"
                 active={series.prs}
                 onClick={() => setSeries((s) => ({ ...s, prs: !s.prs }))}
               >
                 PRs
               </Toggle>
               <Toggle
-                color="#8b5cf6"
+                color="var(--chart-4)"
                 active={series.e1rm}
                 onClick={() => setSeries((s) => ({ ...s, e1rm: !s.e1rm }))}
               >
@@ -172,25 +189,27 @@ export default function StatsHistoryModal({
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chart.rows} margin={{ top: 16, right: 12, left: 4, bottom: 0 }}>
-                  <CartesianGrid stroke="#eef0f3" vertical={false} />
+                  <CartesianGrid vertical={false} />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 11, fill: "#9ca3af" }}
+                    tick={{ fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                     minTickGap={24}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: "#9ca3af" }}
+                    tick={{ fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                     width={48}
-                    domain={["dataMin - 20", "dataMax + 20"]}
+                    domain={niceDomain}
                   />
                   <Tooltip
                     contentStyle={{
                       borderRadius: 12,
-                      border: "1px solid #e5e7eb",
+                      border: "1px solid var(--color-line)",
+                      backgroundColor: "var(--color-card)",
+                      color: "var(--color-ink)",
                       fontSize: 12,
                     }}
                     formatter={(v, n) => [
@@ -201,12 +220,12 @@ export default function StatsHistoryModal({
                   {series.prs && chart.pr > 0 && (
                     <ReferenceLine
                       y={chart.pr}
-                      stroke="#f59e0b"
+                      stroke="var(--chart-5)"
                       strokeDasharray="6 4"
                       label={{
                         value: `PR: ${fmtWeight(chart.pr)}`,
                         position: "insideTopLeft",
-                        fill: "#b45309",
+                        fill: "var(--color-warn)",
                         fontSize: 11,
                         fontWeight: 600,
                       }}
@@ -217,7 +236,7 @@ export default function StatsHistoryModal({
                       isAnimationActive={false}
                       type="monotone"
                       dataKey="e1rm"
-                      stroke="#8b5cf6"
+                      stroke="var(--chart-4)"
                       strokeWidth={2}
                       strokeDasharray="5 4"
                       dot={false}
@@ -228,9 +247,9 @@ export default function StatsHistoryModal({
                       isAnimationActive={false}
                       type="monotone"
                       dataKey="weight"
-                      stroke="#06b6d4"
+                      stroke="var(--chart-1)"
                       strokeWidth={2.5}
-                      dot={{ r: 3, fill: "#06b6d4" }}
+                      dot={{ r: 3, fill: "var(--chart-1)" }}
                     />
                   )}
                 </LineChart>

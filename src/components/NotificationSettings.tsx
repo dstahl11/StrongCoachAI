@@ -470,7 +470,7 @@ export default function NotificationSettings({
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <button
           onClick={save}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700"
         >
           Save
         </button>

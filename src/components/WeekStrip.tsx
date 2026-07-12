@@ -37,7 +37,7 @@ export default function WeekStrip({
               className={cn(
                 "flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold",
                 isSel
-                  ? "bg-ink text-white"
+                  ? "bg-ink text-on-accent"
                   : isToday
                     ? "text-brand-600"
                     : "text-ink",

@@ -213,7 +213,7 @@ export default function CoachSettings({
         <div className="mt-3 flex items-center gap-3">
           <button
             onClick={saveProfile}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700"
           >
             Save
           </button>
@@ -273,7 +273,7 @@ export default function CoachSettings({
                 className={cn(
                   "rounded-lg border px-3 py-1.5 text-sm font-medium",
                   days.includes(i)
-                    ? "border-brand-600 bg-brand-600 text-white"
+                    ? "border-brand-600 bg-brand-600 text-on-accent"
                     : "border-line text-muted hover:text-ink",
                 )}
               >
@@ -308,7 +308,7 @@ export default function CoachSettings({
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             onClick={saveProgram}
-            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700"
           >
             Save
           </button>
@@ -375,7 +375,7 @@ export default function CoachSettings({
                 })
               }
               disabled={!boStart}
-              className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-on-accent disabled:opacity-50"
             >
               Add
             </button>
@@ -427,7 +427,7 @@ export default function CoachSettings({
           </div>
           <button
             onClick={() => setAdding((a) => !a)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700"
           >
             <Plus size={16} /> Add
           </button>
@@ -465,7 +465,7 @@ export default function CoachSettings({
                     router.refresh();
                   })
                 }
-                className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white"
+                className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-on-accent"
               >
                 Save
               </button>
@@ -518,7 +518,7 @@ export default function CoachSettings({
                         router.refresh();
                       })
                     }
-                    className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white"
+                    className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-on-accent"
                   >
                     Save
                   </button>

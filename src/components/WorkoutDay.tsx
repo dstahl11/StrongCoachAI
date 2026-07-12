@@ -143,7 +143,7 @@ export default function WorkoutDay({
                       markWorkoutComplete(workout.id, date),
                     )
                   }
-                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 font-semibold text-on-accent hover:bg-brand-700 disabled:opacity-60"
                 >
                   <CheckCircle2 size={18} /> Mark Complete
                 </button>
@@ -176,7 +176,7 @@ export default function WorkoutDay({
                         saveWorkoutComment(workout.id, notes, date),
                       );
                     }}
-                    className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white"
+                    className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-on-accent"
                   >
                     Save
                   </button>
@@ -297,10 +297,10 @@ function EmptyDay({
 }) {
   return (
     <div className="py-12 text-center">
-      <p className="text-sm text-muted">No workout planned for this day.</p>
+      <p className="text-sm text-muted">Nothing planned — rest is part of the program.</p>
       <button
         onClick={onCreate}
-        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+        className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-on-accent hover:bg-brand-700"
       >
         <Plus size={16} /> Create workout
       </button>
@@ -368,7 +368,7 @@ function AddExercise({
           onClick={() =>
             exerciseId && onAdd(Number(exerciseId), { sets, reps, weight })
           }
-          className="flex-1 rounded-lg bg-brand-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="flex-1 rounded-lg bg-brand-600 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
         >
           Add
         </button>

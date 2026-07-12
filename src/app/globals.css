@@ -13,12 +13,17 @@
   --color-brand-600: #1d54d6;
   --color-brand-700: #1846b8;
 
-  --color-good: #22c55e;
-  --color-bad: #ef4444;
+  --color-good: #15803d;
+  --color-bad: #b91c1c;
 
   /* warnings / travel / temp-password badges */
   --color-warn: #b45309;
   --color-warn-bg: #fef3c7;
+
+  /* text/icon color on top of accent fills (brand/ink/good/bad).
+     Dark mode remaps accents to lighter tints, so this flips to near-black —
+     never pair `text-white` with an accent fill, use this token. */
+  --color-on-accent: #ffffff;
 
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
@@ -27,6 +32,15 @@
 
 :root {
   color-scheme: light;
+
+  /* categorical palette for charts (recharts fill/stroke via var()) */
+  --chart-1: #06b6d4;
+  --chart-2: #3b82f6;
+  --chart-3: #ec4899;
+  --chart-4: #8b5cf6;
+  --chart-5: #f59e0b;
+  --chart-6: #10b981;
+  --chart-7: #ef4444;
 }
 
 /* Dark tokens — remap the semantic values; components never change. Applied when:
@@ -55,6 +69,8 @@
 
     --color-warn: #fbbf24;
     --color-warn-bg: #3a2c10;
+
+    --color-on-accent: #0d1117;
   }
 }
 :root[data-theme="dark"] {
@@ -76,6 +92,8 @@
 
   --color-warn: #fbbf24;
   --color-warn-bg: #3a2c10;
+
+  --color-on-accent: #0d1117;
 }
 
 html,

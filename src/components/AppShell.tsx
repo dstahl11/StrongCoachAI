@@ -53,7 +53,7 @@ export default function AppShell({
       <nav className="sticky top-0 hidden h-screen w-14 flex-col items-center gap-1 border-r border-line bg-card py-3 sm:flex">
         <Link
           href="/calendar"
-          className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white"
+          className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-on-accent"
           aria-label="StrongCoach"
           title="StrongCoach"
         >
@@ -94,7 +94,7 @@ export default function AppShell({
             <div className="relative">
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-xs font-semibold text-on-accent"
               aria-label="Account menu"
             >
               {user.initials}

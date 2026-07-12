@@ -32,19 +32,19 @@ export default async function CalendarPage({
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       {/* Athlete header */}
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-canvas text-sm font-bold text-ink ring-1 ring-line">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-canvas text-sm font-bold text-ink ring-1 ring-line">
           {me.initials}
         </div>
-        <div className="min-w-0">
-          <div className="text-lg font-bold leading-tight">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-lg font-bold leading-tight">
             {me.name || me.email}
           </div>
-          <div className="text-sm text-muted">
+          <div className="truncate text-sm text-muted">
             {completedCount} Completed Workouts
           </div>
         </div>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ImportButton />
           <div className="flex rounded-xl border border-line bg-card p-0.5">
             <Link
@@ -52,7 +52,7 @@ export default async function CalendarPage({
               className={cn(
                 "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium",
                 view === "month"
-                  ? "bg-brand-600 text-white"
+                  ? "bg-brand-600 text-on-accent"
                   : "text-muted hover:text-ink",
               )}
             >
@@ -63,7 +63,7 @@ export default async function CalendarPage({
               className={cn(
                 "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium",
                 view === "list"
-                  ? "bg-brand-600 text-white"
+                  ? "bg-brand-600 text-on-accent"
                   : "text-muted hover:text-ink",
               )}
             >
@@ -151,7 +151,7 @@ async function ListView({
           <p className="text-sm text-muted">No workout scheduled.</p>
           <Link
             href={`/day/${selected}`}
-            className="mt-3 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+            className="mt-3 inline-block rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-on-accent hover:bg-brand-700"
           >
             Plan a workout
           </Link>

@@ -50,16 +50,18 @@ export default async function DashboardPage({
           <h1 className="text-xl font-bold">Dashboard</h1>
           <p className="text-sm text-muted">{user.email}</p>
         </div>
-        <div className="flex flex-wrap rounded-xl border border-line bg-card p-0.5 text-xs">
+        {/* free-floating pills (not a boxed segmented control) so wrapping
+            to a second row on narrow screens still reads as intentional */}
+        <div className="flex flex-wrap gap-1.5 text-xs">
           {RANGES.map((r) => (
             <Link
               key={r.key}
               href={`/dashboard?range=${r.key}`}
               className={cn(
-                "rounded-lg px-3 py-1.5 font-medium",
+                "whitespace-nowrap rounded-full px-3 py-1.5 font-medium",
                 range === r.key
-                  ? "bg-brand-600 text-white"
-                  : "text-muted hover:text-ink",
+                  ? "bg-brand-600 text-on-accent"
+                  : "border border-line bg-card text-muted hover:text-ink",
               )}
             >
               {r.label}

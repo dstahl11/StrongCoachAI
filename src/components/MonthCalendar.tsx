@@ -189,7 +189,7 @@ function Month({
                 "relative flex aspect-square flex-col items-center justify-center gap-1 rounded-lg text-sm transition",
                 inMonth ? "hover:bg-canvas" : "text-muted/40",
                 away && !isToday && "bg-warn-bg text-warn",
-                isToday && "bg-ink text-white hover:bg-ink",
+                isToday && "bg-ink text-on-accent hover:bg-ink",
                 !inMonth && "pointer-events-none opacity-40",
               )}
             >
@@ -197,7 +197,7 @@ function Month({
                 {format(d, "d")}
               </span>
               {away ? (
-                <Plane size={11} className={isToday ? "text-white" : "text-warn"} />
+                <Plane size={11} className={isToday ? "text-on-accent" : "text-warn"} />
               ) : (
                 <span
                   className={cn("h-1.5 w-1.5 rounded-full", dot || "bg-transparent")}

@@ -164,7 +164,7 @@ export default function AdminUsers({
           </button>
           <button
             onClick={() => setAdding((a) => !a)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700"
           >
             <Plus size={16} /> New user
           </button>
@@ -220,7 +220,7 @@ export default function AdminUsers({
             <button
               disabled={busy}
               onClick={submitCreate}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
             >
               {busy && <Loader2 size={14} className="animate-spin" />} Create
             </button>
@@ -255,7 +255,7 @@ export default function AdminUsers({
                     {u.mustChangePassword && (
                       <span
                         title="Has a temporary password — must change it at next sign-in"
-                        className="rounded-full bg-warn-bg px-1.5 py-0.5 text-[10px] font-medium text-warn"
+                        className="rounded-full bg-warn-bg px-1.5 py-0.5 text-[11px] font-medium text-warn"
                       >
                         temp pw
                       </span>
@@ -367,7 +367,7 @@ export default function AdminUsers({
           <button
             disabled={busy}
             onClick={() => doReset(true)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
           >
             {busy && <Loader2 size={14} className="animate-spin" />} Generate a temporary password
           </button>
@@ -387,7 +387,7 @@ export default function AdminUsers({
             <button
               disabled={busy || newPw.length < 8}
               onClick={() => doReset(false)}
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
             >
               Set password
             </button>
@@ -415,7 +415,7 @@ export default function AdminUsers({
           <div className="mt-4 flex justify-end">
             <button
               onClick={() => setIssuedPw(null)}
-              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent"
             >
               Done
             </button>
@@ -438,7 +438,7 @@ export default function AdminUsers({
             <button
               disabled={busy}
               onClick={doDelete}
-              className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
             >
               Delete
             </button>

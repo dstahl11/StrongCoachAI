@@ -56,7 +56,7 @@ export default function ImportButton() {
           reset();
           setOpen(true);
         }}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-canvas"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-canvas"
       >
         <Upload size={16} /> Import CSV
       </button>
@@ -76,7 +76,7 @@ export default function ImportButton() {
             </div>
             <button
               onClick={() => setOpen(false)}
-              className="mt-5 w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white"
+              className="mt-5 w-full rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-on-accent"
             >
               Done
             </button>
@@ -152,7 +152,7 @@ export default function ImportButton() {
             <button
               disabled={!file || busy}
               onClick={submit}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 py-2.5 text-sm font-semibold text-on-accent disabled:opacity-50"
             >
               {busy ? (
                 <>

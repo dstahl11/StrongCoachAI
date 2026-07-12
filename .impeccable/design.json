@@ -1,0 +1,378 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-12T01:30:00-04:00",
+  "title": "Design System: StrongCoach",
+  "extensions": {
+    "colorMeta": {
+      "coach-blue": {
+        "role": "primary",
+        "displayName": "Coach Blue",
+        "canonical": "#1d54d6",
+        "tonalRamp": [
+          "#0a1f52",
+          "#122f7e",
+          "#1846b8",
+          "#1d54d6",
+          "#2f6df6",
+          "#6d9bfa",
+          "#a8c2fc",
+          "#dbe7fe"
+        ]
+      },
+      "coach-blue-bright": {
+        "role": "primary",
+        "displayName": "Coach Blue Bright",
+        "canonical": "#2f6df6",
+        "tonalRamp": [
+          "#0a1f52",
+          "#122f7e",
+          "#1846b8",
+          "#1d54d6",
+          "#2f6df6",
+          "#6d9bfa",
+          "#a8c2fc",
+          "#dbe7fe"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "#f3f4f6",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#6b7280",
+          "#9ca3af",
+          "#d1d5db",
+          "#e5e7eb",
+          "#f3f4f6"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#111827",
+          "#374151",
+          "#6b7280",
+          "#9ca3af",
+          "#d1d5db",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#ffffff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111827",
+        "tonalRamp": [
+          "#030712",
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#6b7280",
+          "#9ca3af",
+          "#d1d5db"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#6b7280",
+        "tonalRamp": [
+          "#111827",
+          "#1f2937",
+          "#374151",
+          "#4b5563",
+          "#6b7280",
+          "#9ca3af",
+          "#d1d5db",
+          "#e5e7eb"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#e5e7eb",
+        "tonalRamp": [
+          "#374151",
+          "#4b5563",
+          "#6b7280",
+          "#9ca3af",
+          "#d1d5db",
+          "#e5e7eb",
+          "#f3f4f6",
+          "#f9fafb"
+        ]
+      },
+      "good": {
+        "role": "semantic",
+        "displayName": "Good (Completed Green)",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "#052e16",
+          "#14532d",
+          "#166534",
+          "#15803d",
+          "#16a34a",
+          "#22c55e",
+          "#4ade80",
+          "#bbf7d0"
+        ]
+      },
+      "bad": {
+        "role": "semantic",
+        "displayName": "Bad (Miss Red)",
+        "canonical": "#b91c1c",
+        "tonalRamp": [
+          "#450a0a",
+          "#7f1d1d",
+          "#991b1b",
+          "#b91c1c",
+          "#dc2626",
+          "#ef4444",
+          "#f87171",
+          "#fecaca"
+        ]
+      },
+      "warn": {
+        "role": "semantic",
+        "displayName": "Warn (Travel Amber)",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#451a03",
+          "#78350f",
+          "#92400e",
+          "#b45309",
+          "#d97706",
+          "#f59e0b",
+          "#fbbf24",
+          "#fef3c7"
+        ]
+      },
+      "on-accent": {
+        "role": "semantic",
+        "displayName": "On-Accent",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0d1117",
+          "#1f2937",
+          "#4b5563",
+          "#6b7280",
+          "#9ca3af",
+          "#d1d5db",
+          "#f3f4f6",
+          "#ffffff"
+        ]
+      },
+      "chart-1": {
+        "role": "chart",
+        "displayName": "Chart 1",
+        "canonical": "#06b6d4",
+        "tonalRamp": []
+      },
+      "chart-2": {
+        "role": "chart",
+        "displayName": "Chart 2",
+        "canonical": "#3b82f6",
+        "tonalRamp": []
+      },
+      "chart-3": {
+        "role": "chart",
+        "displayName": "Chart 3",
+        "canonical": "#ec4899",
+        "tonalRamp": []
+      },
+      "chart-4": {
+        "role": "chart",
+        "displayName": "Chart 4",
+        "canonical": "#8b5cf6",
+        "tonalRamp": []
+      },
+      "chart-5": {
+        "role": "chart",
+        "displayName": "Chart 5",
+        "canonical": "#f59e0b",
+        "tonalRamp": []
+      },
+      "chart-6": {
+        "role": "chart",
+        "displayName": "Chart 6",
+        "canonical": "#10b981",
+        "tonalRamp": []
+      },
+      "chart-7": {
+        "role": "chart",
+        "displayName": "Chart 7",
+        "canonical": "#ef4444",
+        "tonalRamp": []
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and day headers; one per screen."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card headers, exercise names, section labels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The working size of the entire app \u2014 prose, data, controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Metadata, timestamps, badges, tab labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "grounding",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Every card \u2014 barely perceptible; the 1px line border does the structural work."
+      },
+      {
+        "name": "floating",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Dropdown menus and popovers \u2014 elements floating above the page."
+      },
+      {
+        "name": "overlay",
+        "value": "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+        "purpose": "Modals, paired with a scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "fadein",
+        "value": "fadein 0.15s ease-out (opacity 0\u21921, translateY 4px\u21920)",
+        "purpose": "Single entrance for newly revealed content \u2014 state feedback, not choreography."
+      },
+      {
+        "name": "pulse-soft",
+        "value": "1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite (opacity dips to 0.45)",
+        "purpose": "Skeleton shimmer for loading states."
+      },
+      {
+        "name": "transition-colors",
+        "value": "150ms ease",
+        "purpose": "Default hover/active color transitions on controls."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on a screen \u2014 Coach Blue fill, full-width and thumb-sized in the logging flow.",
+      "html": "<button class=\"ds-btn-primary\">Mark Complete</button>",
+      "css": ".ds-btn-primary { background: var(--color-brand-600, #1d54d6); color: #ffffff; font: 600 0.875rem/1.25 ui-sans-serif, system-ui, sans-serif; padding: 0.75rem 1.25rem; border: none; border-radius: 0.75rem; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-primary:hover { background: var(--color-brand-700, #1846b8); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-brand-500, #2f6df6); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: default; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Outlined companion action \u2014 line border on card background, ink text.",
+      "html": "<button class=\"ds-btn-secondary\">Skip today</button>",
+      "css": ".ds-btn-secondary { background: var(--color-card, #ffffff); color: var(--color-ink, #111827); font: 500 0.875rem/1.25 ui-sans-serif, system-ui, sans-serif; padding: 0.5rem 1rem; border: 1px solid var(--color-line, #e5e7eb); border-radius: 0.5rem; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-secondary:hover { background: var(--color-canvas, #f3f4f6); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-brand-500, #2f6df6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field \u2014 line border that shifts to Coach Blue Bright on focus; no ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"225\" aria-label=\"Weight\" />",
+      "css": ".ds-input { width: 100%; background: var(--color-card, #ffffff); color: var(--color-ink, #111827); font: 400 0.875rem/1.5 ui-sans-serif, system-ui, sans-serif; padding: 0.5rem 0.75rem; border: 1px solid var(--color-line, #e5e7eb); border-radius: 0.5rem; } .ds-input:focus { border-color: var(--color-brand-500, #2f6df6); outline: none; } .ds-input::placeholder { color: var(--color-muted, #6b7280); }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "The standard content surface \u2014 white on canvas, 1px border, grounding shadow only.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">Squat</div><div class=\"ds-card-body\">3 \u00d7 5 @ 225 lb</div></div>",
+      "css": ".ds-card { background: var(--color-card, #ffffff); border: 1px solid var(--color-line, #e5e7eb); border-radius: 1rem; padding: 1.25rem; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); } .ds-card-title { color: var(--color-ink, #111827); font: 600 0.875rem/1.45 ui-sans-serif, system-ui, sans-serif; margin-bottom: 0.25rem; } .ds-card-body { color: var(--color-muted, #6b7280); font: 400 0.875rem/1.5 ui-sans-serif, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Nav Tile (icon rail)",
+      "kind": "nav",
+      "description": "Desktop icon-rail item \u2014 Coach Blue Tint wash + Coach Blue icon when active, muted otherwise.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rail-tile ds-active\" href=\"#\" aria-label=\"Workouts\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M6.5 6.5 17.5 17.5\"/><path d=\"M21 21l-1-1\"/><path d=\"M3 3l1 1\"/><path d=\"M18 22l4-4\"/><path d=\"M2 6l4-4\"/><path d=\"M3 10l7-7\"/><path d=\"M14 21l7-7\"/></svg></a><a class=\"ds-rail-tile\" href=\"#\" aria-label=\"Dashboard\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3v18h18\"/><path d=\"M7 15v-4\"/><path d=\"M12 15V7\"/><path d=\"M17 15v-6\"/></svg></a></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 0.25rem; width: 3.5rem; align-items: center; background: var(--color-card, #ffffff); border-right: 1px solid var(--color-line, #e5e7eb); padding: 0.75rem 0; } .ds-rail-tile { display: flex; height: 2.5rem; width: 2.5rem; align-items: center; justify-content: center; border-radius: 0.75rem; color: var(--color-muted, #6b7280); transition: background-color 150ms ease, color 150ms ease; } .ds-rail-tile:hover { background: var(--color-canvas, #f3f4f6); color: var(--color-ink, #111827); } .ds-rail-tile.ds-active { background: var(--color-brand-50, #eff5ff); color: var(--color-brand-600, #1d54d6); } .ds-rail-tile:focus-visible { outline: 2px solid var(--color-brand-500, #2f6df6); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Full-radius state pill \u2014 brand tint for active/badge states; warn pair for travel/temp-password.",
+      "html": "<span class=\"ds-chip\">Coach programmed</span> <span class=\"ds-chip ds-chip-warn\">\u2708\ufe0f Travel</span>",
+      "css": ".ds-chip { display: inline-block; background: var(--color-brand-50, #eff5ff); color: var(--color-brand-600, #1d54d6); font: 500 0.6875rem/1.4 ui-sans-serif, system-ui, sans-serif; padding: 0.125rem 0.5rem; border-radius: 9999px; } .ds-chip-warn { background: var(--color-warn-bg, #fef3c7); color: var(--color-warn, #b45309); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Coach's Clipboard",
+    "overview": "StrongCoach looks like a clean training log with a coach's handwriting in the margins: structured, legible data \u2014 sets, weights, trends \u2014 warmed up by human annotations wherever the coach speaks. The chrome is quiet and familiar (product register: earned familiarity, the tool disappears into the workout); the personality arrives through Hank's voice, PR moments, and encouraging copy, never through decoration. Controls are friendly and tappable \u2014 generous radii, big hit areas \u2014 because the primary context is a phone at the rack with sweaty hands. This system explicitly rejects aggro gym branding, gamified fitness mechanics, corporate SaaS dashboard blandness, and clinical health-portal sterility.",
+    "keyCharacteristics": [
+      "Semantic color tokens (canvas/card/ink/muted/line/brand/good/bad/warn) with a full dark-mode remap \u2014 components never change between themes.",
+      "One system sans at a tight product scale; hierarchy comes from weight, not size.",
+      "Flat-by-default: 1px borders define structure, shadows mean 'floating.'",
+      "Friendly, tappable shapes: rounded-2xl cards, rounded-lg/xl controls, 44px-class touch targets.",
+      "Restrained color strategy: Coach Blue on \u226410% of any screen, always meaning action or state."
+    ],
+    "rules": [
+      {
+        "name": "The Coach's Voice Rule",
+        "body": "Coach Blue appears only where the app acts, asks, or points \u2014 buttons, active nav, links, focus, selection. It is never decoration. If a screen is more than ~10% blue, the coach is shouting.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Rule",
+        "body": "Every color goes through the semantic tokens. Raw hexes and Tailwind ambers are prohibited \u2014 one hardcoded color breaks dark mode.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight-Not-Size Rule",
+        "body": "The UI lives at text-sm; hierarchy comes from weight (400 \u2192 500 \u2192 600 \u2192 700) and color (ink vs muted), not from inflating font sizes. Big numbers are reserved for the numbers that matter: weights, PRs, e1RMs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces are flat at rest. If a shadow is visible from across the room, the element had better be a menu or a modal.",
+        "section": "elevation"
+      },
+      {
+        "name": "The On-Accent Rule",
+        "body": "text-white is banned. Text or icons on an accent fill (brand, ink, good, bad) use text-on-accent, which flips to near-black when dark mode lightens the fill.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do route every color through the semantic tokens (canvas/card/ink/muted/line/brand/good/bad/warn) so dark mode stays free.",
+      "Do keep touch targets \u226544px in the logging flow \u2014 the user has sweaty hands and 90 seconds of rest.",
+      "Do put personality in copy and moments (Hank's voice, PR callouts) \u2014 sound like a good coach, not a game.",
+      "Do use skeletons shaped like the real content for loading, and empty states that teach the next action.",
+      "Do hold WCAG 2.1 AA: 4.5:1 body text, visible focus, reduced-motion alternatives for every animation."
+    ],
+    "donts": [
+      "Don't ship anything that reads as an 'aggro gym brand' \u2014 no black/red schemes, no shouty condensed type, no supplement-label energy.",
+      "Don't add 'gamified fitness app' mechanics \u2014 no confetti systems, badges, streaks-as-guilt, or mascot nudges.",
+      "Don't drift toward the 'corporate SaaS dashboard' \u2014 no KPI-tile card grids, gradient heroes, or stock-icon blandness.",
+      "Don't let data presentation turn 'clinical health portal' \u2014 charts are personal and motivating (your PR, your trend), never sterile instrumentation.",
+      "Don't use raw hexes or Tailwind palette colors (ambers included) \u2014 tokens only.",
+      "Don't use side-stripe borders (border-left > 1px as accent), gradient text, or decorative glassmorphism; the header's functional backdrop-blur is the only blur.",
+      "Don't invent new control shapes \u2014 same button, same input, same card vocabulary on every screen.",
+      "Don't write text-white \u2014 pair accent fills with text-on-accent (The On-Accent Rule)."
+    ]
+  }
+}

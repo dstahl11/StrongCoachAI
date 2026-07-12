@@ -94,7 +94,7 @@ export default function ExerciseLibrary({ exercises }: { exercises: Ex[] }) {
         <h1 className="text-xl font-bold">Exercises</h1>
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-on-accent hover:bg-brand-700"
         >
           <Plus size={16} /> New exercise
         </button>
@@ -228,7 +228,7 @@ export default function ExerciseLibrary({ exercises }: { exercises: Ex[] }) {
               </button>
               <button
                 onClick={() => doDelete(confirmDelete.id, true)}
-                className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                className="rounded-lg bg-bad px-4 py-2 text-sm font-semibold text-on-accent hover:opacity-90"
               >
                 Delete anyway
               </button>
@@ -285,7 +285,7 @@ function ExerciseForm({
       <div className="mt-2 flex gap-2">
         <button
           onClick={onSave}
-          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white"
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-on-accent"
         >
           Save
         </button>

@@ -93,7 +93,7 @@ export default function CoachChat({
       {/* Header */}
       <div className="flex items-center justify-between py-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-on-accent">
             {coachName.slice(0, 1)}
           </div>
           <div>
@@ -174,7 +174,7 @@ export default function CoachChat({
               className={cn(
                 "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm",
                 m.role === "user"
-                  ? "whitespace-pre-wrap bg-brand-600 text-white"
+                  ? "whitespace-pre-wrap bg-brand-600 text-on-accent"
                   : "border border-line bg-card text-ink",
               )}
             >
@@ -243,7 +243,7 @@ export default function CoachChat({
           <button
             onClick={() => send(input)}
             disabled={!configured || pending || !input.trim()}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-on-accent hover:bg-brand-700 disabled:opacity-50"
             aria-label="Send"
           >
             <Send size={18} />

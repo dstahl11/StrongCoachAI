@@ -29,3 +29,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
   channel dedupe persisted in `coach_events`. `POST /api/coach/tick` requires `CRON_SECRET`.
 - **Theme:** semantic color tokens in `src/app/globals.css` (`canvas/card/ink/muted/line/
   brand/good/bad/warn`) with automatic dark mode — use tokens, never raw hexes/ambers.
+- **Design context:** strategy in `PRODUCT.md` (register, users, principles, anti-references),
+  visual system in `DESIGN.md` (tokens, named rules, do's/don'ts). Read both before UI work.
