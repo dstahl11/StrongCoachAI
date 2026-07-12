@@ -17,7 +17,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stronglog}
       POSTGRES_DB: stronglog
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - stronglog-pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -52,6 +52,7 @@ services:
     environment:
       DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
       CRON_SECRET: ${CRON_SECRET:-}
+      COACH_CRON: ${COACH_CRON:-}
       # AI coach (optional)
       PORTKEY_API_KEY: ${PORTKEY_API_KEY:-}
       PORTKEY_INTEGRATION: ${PORTKEY_INTEGRATION:-}
@@ -68,6 +69,27 @@ services:
         condition: service_healthy
       init:
         condition: service_completed_successfully
+
+  # rolling pg_dump snapshots to ./backups (keeps BACKUP_KEEP newest)
+  backup:
+    image: postgres:16-alpine
+    container_name: stronglog-backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: stronglog
+      PGDATABASE: stronglog
+      PGPASSWORD: ${POSTGRES_PASSWORD:-stronglog}
+      BACKUP_INTERVAL: ${BACKUP_INTERVAL:-86400}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_INITIAL_DELAY: ${BACKUP_INITIAL_DELAY:-30}
+    volumes:
+      - ./backups:/backups
+      - ./scripts/backup-sidecar.sh:/backup-sidecar.sh:ro
+    entrypoint: ["sh", "/backup-sidecar.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   stronglog-pgdata:

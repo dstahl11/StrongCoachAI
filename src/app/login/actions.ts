@@ -17,9 +17,10 @@ import {
 
 export type LoginState = { error?: string };
 
-/** Only allow same-origin relative paths (blocks //evil.com open redirects). */
+/** Only allow same-origin relative paths (blocks //evil.com and /\evil.com
+ *  open redirects — browsers normalize backslashes to forward slashes). */
 function safeNext(next: string): string {
-  return /^\/(?!\/)/.test(next) ? next : "/calendar";
+  return /^\/(?![/\\])/.test(next) ? next : "/calendar";
 }
 
 // Comparing against a real (throwaway) hash keeps unknown-email responses

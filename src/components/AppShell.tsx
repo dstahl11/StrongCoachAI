@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logout } from "@/app/login/actions";
+import ThemeToggle from "@/components/ThemeToggle";
 
 type NavUser = {
   id: number;
@@ -88,7 +89,9 @@ export default function AppShell({
             Strong<span className="text-brand-600">Coach</span>
           </Link>
 
-          <div className="relative">
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <div className="relative">
             <button
               onClick={() => setMenuOpen((o) => !o)}
               className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white"
@@ -133,6 +136,7 @@ export default function AppShell({
                 </div>
               </>
             )}
+            </div>
           </div>
         </header>
         <main className="flex-1 pb-20 sm:pb-0">{children}</main>

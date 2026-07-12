@@ -23,6 +23,18 @@ async function currentUserId(): Promise<number> {
   return (await requireUser()).id;
 }
 
+// ---- input sanitizers (clamp client-supplied numbers to sane DB-safe ranges) ----
+/** Non-negative whole reps, capped so a typo can't corrupt derived stats. */
+function cleanReps(n: number): number {
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.floor(n), 10000);
+}
+/** Non-negative weight within numeric(7,2) bounds (max 99999.99). */
+function cleanWeight(n: number): number {
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(Math.round(n * 100) / 100, 99999.99);
+}
+
 // ---- ownership guards (throw if the row isn't the user's) ----
 async function assertOwnsWorkout(workoutId: number, uid: number) {
   const [w] = await db
@@ -161,20 +173,29 @@ export async function saveLoggedSets(
 ) {
   const uid = await currentUserId();
   await assertOwnsWorkoutExercise(workoutExerciseId, uid);
-  await db
-    .delete(loggedSets)
-    .where(eq(loggedSets.workoutExerciseId, workoutExerciseId));
-  if (sets.length) {
-    await db.insert(loggedSets).values(
-      sets.map((s, i) => ({
-        workoutExerciseId,
-        setNumber: i + 1,
-        reps: s.reps,
-        weight: s.weight.toFixed(2),
-        completed: s.completed,
-      })),
-    );
-  }
+  const clean = sets.map((s) => ({
+    reps: cleanReps(s.reps),
+    weight: cleanWeight(s.weight),
+    completed: !!s.completed,
+  }));
+  // Delete + re-insert must be atomic: a failed insert would otherwise leave
+  // the athlete's logged history destroyed with nothing written back.
+  await db.transaction(async (tx) => {
+    await tx
+      .delete(loggedSets)
+      .where(eq(loggedSets.workoutExerciseId, workoutExerciseId));
+    if (clean.length) {
+      await tx.insert(loggedSets).values(
+        clean.map((s, i) => ({
+          workoutExerciseId,
+          setNumber: i + 1,
+          reps: s.reps,
+          weight: s.weight.toFixed(2),
+          completed: s.completed,
+        })),
+      );
+    }
+  });
   revalidate(date);
 }
 

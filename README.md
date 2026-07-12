@@ -206,6 +206,8 @@ Optional knobs — set as environment variables (or in a `.env` file next to
 | `RESEND_API_KEY` + `COACH_FROM_EMAIL` | turn on the email notification channel |
 | `NTFY_SERVER` | default ntfy server for push notifications (default `https://ntfy.sh`; topics are per-user in Settings) |
 | `TZ` | container timezone (users can also set a per-user timezone in Settings) |
+| `POSTGRES_PASSWORD` | Postgres password (default `stronglog`; change it for any host that isn't loopback-only) |
+| `COACH_CRON=0` | disable the in-process scheduler (use an external cron hitting `/api/coach/tick`) |
 
 Everything optional stays **dormant** when unset — the app runs fine without any
 of it, and the startup log prints a friendly summary of what's configured.

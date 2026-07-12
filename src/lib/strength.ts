@@ -2,9 +2,11 @@
  * Strength math + formatting shared across the app.
  */
 
-/** Estimated 1-rep max (Epley). Returns the same weight for a 1-rep set. */
+/** Estimated 1-rep max (Epley). Returns the same weight for a 1-rep set;
+ *  a set completed for 0 (or negative) reps has no 1RM, so returns 0. */
 export function epley1RM(weight: number, reps: number): number {
-  if (reps <= 1) return weight;
+  if (reps <= 0) return 0;
+  if (reps === 1) return weight;
   return weight * (1 + reps / 30);
 }
 

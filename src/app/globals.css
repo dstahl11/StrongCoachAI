@@ -25,9 +25,19 @@
     Arial, sans-serif;
 }
 
-/* Automatic dark mode: remap the semantic tokens; components don't change. */
+:root {
+  color-scheme: light;
+}
+
+/* Dark tokens — remap the semantic values; components never change. Applied when:
+   (a) the user explicitly picks Dark (:root[data-theme="dark"]), or
+   (b) they're on System — no explicit choice — and the OS prefers dark.
+   Picking Light (:root[data-theme="light"]) opts out of the media query and
+   keeps the @theme base above. The two blocks are identical and must stay in
+   sync (ThemeToggle sets/removes data-theme on <html>). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --color-canvas: #0d1117;
     --color-card: #161b26;
     --color-ink: #e6e9ef;
@@ -46,6 +56,26 @@
     --color-warn: #fbbf24;
     --color-warn-bg: #3a2c10;
   }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #0d1117;
+  --color-card: #161b26;
+  --color-ink: #e6e9ef;
+  --color-muted: #8b93a3;
+  --color-line: #262d3b;
+
+  --color-brand-50: #182338;
+  --color-brand-100: #1d2c4a;
+  --color-brand-500: #4f83f7;
+  --color-brand-600: #6d9bfa;
+  --color-brand-700: #8fb2fb;
+
+  --color-good: #34d399;
+  --color-bad: #f87171;
+
+  --color-warn: #fbbf24;
+  --color-warn-bg: #3a2c10;
 }
 
 html,

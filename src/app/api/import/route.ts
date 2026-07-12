@@ -12,6 +12,9 @@ export async function POST(req: Request) {
     if (!user) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
+    if (user.mustChangePassword) {
+      return NextResponse.json({ error: "password_change_required" }, { status: 403 });
+    }
     const form = await req.formData();
     const file = form.get("file");
     const replace = form.get("mode") !== "append";

@@ -9,6 +9,8 @@ import {
   loggedSets,
 } from "@/db/schema";
 import { epley1RM } from "./strength";
+import { todayISO } from "./dates";
+import { getBlackouts, blackoutFor } from "./coach/blackouts";
 
 export type SetGroupView = {
   id: number;
@@ -197,22 +199,32 @@ export async function getExerciseHistory(
   // group by workout-exercise (one session) -> top set + count
   const byWe = new Map<
     number,
-    { date: string; weight: number; reps: number; count: number; videoUrl: string | null }
+    {
+      date: string;
+      weight: number;
+      reps: number;
+      e1rm: number;
+      count: number;
+      videoUrl: string | null;
+    }
   >();
   for (const r of rows) {
     const w = num(r.weight);
+    const e = epley1RM(w, r.reps);
     const cur = byWe.get(r.weId);
     if (!cur) {
       byWe.set(r.weId, {
         date: r.date,
         weight: w,
         reps: r.reps,
+        e1rm: e,
         count: 1,
         videoUrl: r.videoUrl,
       });
     } else {
       cur.count += 1;
-      if (w > cur.weight) {
+      if (e > cur.e1rm) {
+        cur.e1rm = e;
         cur.weight = w;
         cur.reps = r.reps;
       }
@@ -224,7 +236,7 @@ export async function getExerciseHistory(
     sets: s.count,
     reps: s.reps,
     weight: s.weight,
-    e1rm: Math.round(epley1RM(s.weight, s.reps) * 10) / 10,
+    e1rm: Math.round(s.e1rm * 10) / 10,
     videoUrl: s.videoUrl,
   }));
 }
@@ -290,10 +302,14 @@ export async function getConsistency(
     .from(workouts)
     .where(and(gte(workouts.date, sinceISO), eq(workouts.userId, userId)))
     .orderBy(asc(workouts.date));
-  return rows.map((r) => ({
-    date: r.date,
-    status: r.status === "complete" ? "done" : r.status === "skipped" ? "missed" : "none",
-  }));
+  const today = todayISO();
+  const blackouts = await getBlackouts(userId);
+  return rows.map((r) => {
+    if (r.status === "complete") return { date: r.date, status: "done" as const };
+    if (r.date < today && !blackoutFor(r.date, blackouts))
+      return { date: r.date, status: "missed" as const };
+    return { date: r.date, status: "none" as const };
+  });
 }
 
 export type TonnagePoint = { date: string } & Record<string, number | string>;
@@ -386,7 +402,10 @@ export async function getStrengthTrend(
   for (const s of perSession.values()) {
     exSet.add(s.name);
     if (!byDate.has(s.date)) byDate.set(s.date, { date: s.date });
-    byDate.get(s.date)![s.name] = Math.round(s.e1rm);
+    const point = byDate.get(s.date)!;
+    const rounded = Math.round(s.e1rm);
+    const prev = point[s.name] as number | undefined;
+    if (prev == null || rounded > prev) point[s.name] = rounded;
   }
   const points = [...byDate.values()].sort((a, b) =>
     (a.date as string).localeCompare(b.date as string),

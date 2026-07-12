@@ -16,17 +16,23 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
   return u ?? null;
 });
 
-/** Require a logged-in user; redirects to /login otherwise. */
-export async function requireUser(): Promise<User> {
+/** Require a logged-in user; redirects to /login otherwise. Also redirects to
+ *  /account if the user must change their password, unless allowPasswordChange
+ *  is set (used by /account itself and its password-change action). */
+export async function requireUser(
+  opts: { allowPasswordChange?: boolean } = {},
+): Promise<User> {
   const u = await getCurrentUser();
   if (!u) redirect("/login");
+  if (u.mustChangePassword && !opts.allowPasswordChange) {
+    redirect("/account?pw=required");
+  }
   return u;
 }
 
 /** Require an admin; redirects to /login (or home) otherwise. */
 export async function requireAdmin(): Promise<User> {
-  const u = await getCurrentUser();
-  if (!u) redirect("/login");
+  const u = await requireUser(); // enforces login + password-change gate
   if (u.role !== "admin") redirect("/calendar");
   return u;
 }

@@ -11,7 +11,6 @@
     "db:seed": "tsx --env-file=.env.local src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "import": "tsx --env-file=.env.local scripts/import-csv.ts",
-    "db:seed-coach": "tsx --env-file=.env.local src/db/seed-coach.ts",
     "db:create-admin": "tsx --env-file=.env.local src/db/seed-admin.ts"
   },
   "dependencies": {
