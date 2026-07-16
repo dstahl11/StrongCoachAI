@@ -40,12 +40,20 @@ export async function getSessionToken(): Promise<string | null> {
   return c.get(SESSION_COOKIE)?.value ?? null;
 }
 
+// Secure cookies never reach the server over plain HTTP — a production deploy
+// without TLS (e.g. LAN-only) must set COOKIE_SECURE=0 or login silently fails.
+function secureCookies(): boolean {
+  if (process.env.COOKIE_SECURE != null && process.env.COOKIE_SECURE !== "")
+    return process.env.COOKIE_SECURE !== "0";
+  return process.env.NODE_ENV === "production";
+}
+
 export async function setSessionCookie(token: string, expiresAt: Date) {
   const c = await cookies();
   c.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: secureCookies(),
     expires: expiresAt,
     path: "/",
   });

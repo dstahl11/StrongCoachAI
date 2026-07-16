@@ -57,6 +57,21 @@ export const TOOL_DEFS = [
   {
     type: "function" as const,
     function: {
+      name: "delete_workout",
+      description:
+        "Delete the planned (not completed) workout on a given date. Use when rescheduling leaves a stale session behind, or the athlete asks to remove a day. Refuses to delete a completed workout.",
+      parameters: {
+        type: "object",
+        properties: {
+          date: { type: "string", description: "ISO date YYYY-MM-DD" },
+        },
+        required: ["date"],
+      },
+    },
+  },
+  {
+    type: "function" as const,
+    function: {
       name: "remember",
       description:
         "Save a durable fact about the athlete (injury, constraint, preference, goal, or note) so it informs future coaching and programming.",
@@ -260,6 +275,22 @@ export async function runTool(
 
     case "schedule_workout":
       return scheduleWorkout(args as unknown as ScheduleArgs, userId);
+
+    case "delete_workout": {
+      const date = String(args.date);
+      const existing = await db.query.workouts.findFirst({
+        where: and(eq(workouts.date, date), eq(workouts.userId, userId)),
+      });
+      if (!existing) return { ok: false, message: `No workout on ${date}.` };
+      if (existing.status === "complete") {
+        return { ok: false, message: `${date} is completed; not deleting.` };
+      }
+      await db.delete(workouts).where(eq(workouts.id, existing.id));
+      revalidatePath("/calendar");
+      revalidatePath(`/day/${date}`);
+      revalidatePath("/dashboard");
+      return { ok: true, message: `Deleted the planned workout on ${date}.` };
+    }
 
     case "remember": {
       const [m] = await db

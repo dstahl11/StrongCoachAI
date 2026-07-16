@@ -48,7 +48,7 @@ services:
     container_name: strongcoach-app
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${APP_PORT:-3000}:3000"
     environment:
       DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
       CRON_SECRET: ${CRON_SECRET:-}
@@ -64,6 +64,8 @@ services:
       # misc
       TZ: ${TZ:-}
       TODAY_OVERRIDE: ${TODAY_OVERRIDE:-}
+      # set to 0 when serving plain HTTP (no TLS) — Secure cookies break login
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
     depends_on:
       db:
         condition: service_healthy

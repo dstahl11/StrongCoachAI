@@ -10,7 +10,9 @@ import { TOOL_DEFS, runTool } from "./tools";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const MAX_HISTORY = 20;
-const MAX_TOOL_ROUNDS = 6;
+// One round = one completion; scheduling a multi-week program can spend a
+// round per workout, so keep this comfortably above a two-week program.
+const MAX_TOOL_ROUNDS = 12;
 
 export type ChatResult = {
   reply: string;
@@ -117,6 +119,28 @@ export async function runChat(
 
     reply = (msg.content ?? "").toString().trim();
     break;
+  }
+
+  // The round budget can run out while the model is still calling tools; the
+  // actions have already been applied, so force a text wrap-up rather than
+  // returning an empty reply.
+  if (!reply) {
+    try {
+      const res: any = await client.chat.completions.create({
+        model,
+        max_tokens: 1200,
+        messages,
+        tools: TOOL_DEFS,
+        tool_choice: "none",
+      });
+      reply = (res.choices?.[0]?.message?.content ?? "").toString().trim();
+    } catch (e) {
+      console.error("[coach] wrap-up completion failed", e);
+    }
+    if (!reply && actions.length) {
+      reply =
+        "Done — I've made those updates. Check your calendar for the details.";
+    }
   }
 
   if (reply) {
