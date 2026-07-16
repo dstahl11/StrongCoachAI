@@ -1,6 +1,9 @@
 # Full self-hosted stack: `docker compose up -d` → login page with an admin
 # account (see the init service's logs for the generated password).
 #
+# POSTGRES_PASSWORD is required (no baked-in default — secret scanners flag
+# those): copy .env.example to .env and set it. Any value works for local dev.
+#
 # Dev tip: for local `npm run dev` you only need the database:
 #   docker compose up -d db
 #
@@ -14,7 +17,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: stronglog
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-stronglog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env — see .env.example}
       POSTGRES_DB: stronglog
     ports:
       - "127.0.0.1:5432:5432"
@@ -32,7 +35,7 @@ services:
       context: .
       target: init
     environment:
-      DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
+      DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env — see .env.example}@db:5432/stronglog
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SEED_DEMO: ${SEED_DEMO:-0}
@@ -50,7 +53,7 @@ services:
     ports:
       - "${APP_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:-stronglog}@db:5432/stronglog
+      DATABASE_URL: postgresql://stronglog:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env — see .env.example}@db:5432/stronglog
       CRON_SECRET: ${CRON_SECRET:-}
       COACH_CRON: ${COACH_CRON:-}
       # AI coach (optional)
@@ -81,7 +84,7 @@ services:
       PGHOST: db
       PGUSER: stronglog
       PGDATABASE: stronglog
-      PGPASSWORD: ${POSTGRES_PASSWORD:-stronglog}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env — see .env.example}
       BACKUP_INTERVAL: ${BACKUP_INTERVAL:-86400}
       BACKUP_KEEP: ${BACKUP_KEEP:-14}
       BACKUP_INITIAL_DELAY: ${BACKUP_INITIAL_DELAY:-30}
