@@ -28,7 +28,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
 ENV PORT=3000
 
-RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
+# tzdata: without it alpine ignores TZ and every "server time" reading is UTC,
+# so a user whose profile has no timezone gets their digest hours off.
+RUN apk add --no-cache tzdata && addgroup -S nodejs && adduser -S nextjs -G nodejs
 
 # standalone server + static assets (not copied automatically by Next)
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
